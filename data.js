@@ -3,7 +3,7 @@
 import {MeshoptDecoder as D} from './lib/meshopt_decoder.module.js';
 const got={a:0,b:0,c:0};let shown=0;
 const tick=()=>{const T=Object.values(SIZE).reduce((a,b)=>a+b,0),v=Object.values(got).reduce((a,b)=>a+b,0)/T,n=Math.min(8,Math.floor(v*8+.02));while(shown<n){shown++;window.__L?.()}};
-const SIZE={a:3267363,b:7122440,c:4885586},V='492bf1ee';
+const SIZE={a:3267363,b:8072752,c:4885586},V='1604a23a';
 async function bytes(k,quiet){const get=async()=>{const r=await fetch(new URL(`./data/${k}.bin?v=${V}`,import.meta.url));if(!r.ok||!r.body)throw new Error(k+' '+r.status);if(quiet)return new Uint8Array(await r.arrayBuffer());const R=r.body.getReader(),P=[];let n=0;got[k]=0;for(;;){const{done,value}=await R.read();if(done)break;P.push(value);n+=value.length;got[k]=n;tick()}const u=new Uint8Array(n);let o=0;for(const p of P){u.set(p,o);o+=p.length}return u};
  let u;for(let i=0;;i++){try{u=await get();break}catch(e){if(i>2)throw e;await new Promise(r=>setTimeout(r,700*(i+1)))}}
  /* some servers unpack it on the way */if(u[0]===0x1f&&u[1]===0x8b)u=new Uint8Array(await new Response(new Blob([u]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer());return u}
