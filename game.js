@@ -451,7 +451,7 @@ function uneasy(dt){const p=G.P;stalk(dt);if(G.stage&&G.wld!=='pro'&&G.mode!=='m
 const CI={s:[],i:0,t:0,q:null,cb:null,choice:0},CAM={p:V(0,2,12),l:V(0,1.4,0),f:50},pan=(a,b,k)=>a.map((v,i)=>lerp(v,b[i],k)),cam=(p,l,f=46,ap=0,foc)=>{CAM.p.set(...p);CAM.l.set(...l);CAM.f=f;CAM.ap=ap;CAM.foc=foc??CAM.p.distanceTo(CAM.l)};
 const rel_=(o,y,a)=>[o.x+Math.sin(y)*a[2]-Math.cos(y)*a[0],o.y+a[1],o.z+Math.cos(y)*a[2]+Math.sin(y)*a[0]],hc=(a,b,f,ap,foc)=>{const p=G.P,o=p.r.g.position,y=p.yaw;cam(rel_(o,y,a),rel_(o,y,b),f,ap,foc)};
 function playC(L,cb){CI.v=G.fsp||1.35;G.fsp=0;CI.s=L;CI.i=-1;CI.cb=cb;G.mode='cine';hud(0);bars(1);for(const a of['roll','jump','parry','strike','lock','throw','heavy','art','run'])UI.unsign(a,1);document.exitPointerLock?.();nextS()}
-function nextS(){CI.i++;if(G.P)G.P.v=0;CI.t=0;qEnd();if(CI.i>=CI.s.length){const c=CI.cb;CI.cb=null;CI.s=[];cap('');UI.skipHint(0);c&&c();return}CI.cd=0;const s=CI.s[CI.i];if(s.c!==undefined)cap(s.c,s.big);s.on&&s.on();s.qd=0;CI.cd=0}
+function nextS(){CI.i++;if(G.P)G.P.v=0;CI.t=0;qEnd();if(CI.i>=CI.s.length){const c=CI.cb;CI.cb=null;CI.s=[];cap('');UI.skipHint(0);c&&c();return}CI.cd=0;const s=CI.s[CI.i];if(s.c!==undefined)cap(s.c,s.big);s.on&&s.on();s.qd=0;CI.cd=0;/* the camera is already in its new place on the frame of the cut */if(CI.s[CI.i]===s&&s.cam)s.cam(0)}
 function cap(s,big){if(big)UI.title({latin:1,name:'Ekpyrosis',hold:3.6});else UI.caption(s)}
 function skip(){UI.clearNames();if(!cine()||CI.choice)return;const n=CI.s.findIndex((s,i)=>i>=CI.i&&s.stop);qEnd();if(n>0&&n>CI.i){CI.i=n-1;song(null);nextS();return}const c=CI.cb;CI.cb=null;CI.s=[];cap('');UI.skipHint(0);if(SND.want()==='story')song(null);c&&c()}
 const bars=v=>UI.cinema(v);
