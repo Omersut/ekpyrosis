@@ -2,7 +2,7 @@
 window.FILM=async(o={})=>{const G=window.__h,W=G.W,FPS=30,sm=k=>{k=Math.max(0,Math.min(1,k));return k*k*(3-2*k)},L=(a,b,k)=>a+(b-a)*k,wait=ms=>new Promise(r=>setTimeout(r,ms));
 G.film=1;const W_=o.w||1920,H_=o.h||1080;for(const[k,v]of[['innerWidth',W_],['innerHeight',H_],['devicePixelRatio',1]])Object.defineProperty(window,k,{get:()=>v,configurable:true});
 const raf=window.requestAnimationFrame;window.requestAnimationFrame=()=>0;await wait(300);/* its own loop stands still from here */
-dispatchEvent(new Event('resize'));G.test=1;G.set.lang='tr';G.set.diff=0;G.set.sfx=0;G.set.mus=0;G.set.cls='stoic';G.save.cls='stoic';G.save.story=1;if(o.gfx!==undefined)G.set.gfx=o.gfx;const cv=[...document.querySelectorAll('canvas')].sort((a,b)=>b.width*b.height-a.width*a.height)[0];
+dispatchEvent(new Event('resize'));G.test=1;G.set.lang='tr';G.set.diff=0;G.set.sfx=0;G.set.mus=0;G.set.cls='stoic';G.save.cls='stoic';G.save.story=1;if(o.gfx!==undefined)G.set.gfx=o.gfx;const cv=W.r.domElement;
 const c=W.cam;let keep=null;const look=(p,q,f)=>{keep=[p,q,f]},ap=()=>{if(!keep)return;const[p,q,f]=keep;c.position.set(...p);c.up.set(0,1,0);c.lookAt(...q);if(c.fov!==f){c.fov=f;c.updateProjectionMatrix()}c.updateMatrixWorld(true)};
 const st=(n=1)=>{for(let i=0;i<n;i++)G.step(1/60)},P=()=>G.P,rel=()=>{for(const k in G.K)G.K[k]=0};const tap=a=>{G.K[a]=0;G.press(a);G.rel&&G.rel(a)};
 const land=(x,z,cy)=>{rel();G.UI.close();G.spawn(-1);G.start();G.foe0?.();P().p.set(x,P().p.y,z);G.cy=cy;P().yaw=cy;G.camSnap=1;P().inv=99;G.lock=null;st(20)};
