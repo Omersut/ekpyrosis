@@ -152,7 +152,7 @@ export function initUI(ctx) {
 
   /* ---- main menu: EKPYR, the sun, SIS. The O is empty; the real sun of the scene belongs inside it ---- */
   const TITLE = `<h1 id="ttl" aria-label="Ekpyrosis"><span aria-hidden="true">${[...'EKPYR'].map((c, i) => `<i style="--d:${4 - i}">${c}</i>`).join('')}</span><svg id="sun" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="46.500"/></svg><span aria-hidden="true">${[...'SIS'].map((c, i) => `<i style="--d:${i}">${c}</i>`).join('')}</span></h1>`;
-  let arrived = 0, arrT = 0, leaving = 0;
+  let arrived = 1, arrT = 0, leaving = 0;
   function sunAt() { const r = $('sun')?.getBoundingClientRect(); return r && r.width ? { x: (r.left + r.width / 2) / innerWidth, y: (r.top + r.height / 2) / innerHeight, r: r.width / 2 / innerHeight } : null; }
   function menu(o = {}) {
     const s = ctx.save, h = s.story && s.chk >= 0; leaving = 0; acts = {
