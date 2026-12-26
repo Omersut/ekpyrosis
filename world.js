@@ -11,7 +11,7 @@ export const V=(x=0,y=0,z=0)=>new T.Vector3(x,y,z),cl=(v,a=0,b=1)=>v<a?a:v>b?b:v
 const b64=s=>typeof s==='string'?Uint8Array.from(atob(s),c=>c.charCodeAt(0)).buffer:s.buffer;
 export const U={inkC:{value:new T.Color(.012,.010,.020)},litC:{value:new T.Color(1,1,1)},ambC:{value:new T.Color(.3,.3,.4)},s2:{value:new T.Color(.235,.185,.160)},s3:{value:new T.Color(.062,.058,.066)},sg:{value:new T.Color(1,.62,.33)},lift:{value:.10},cut:{value:new T.Vector4(0,0,0,0)},time:{value:0},fogC:{value:new T.Color(.40,.318,.245)},fogD:{value:.0125},storm:{value:0},ink:{value:0},kin:{value:0},vein:{value:0},dec:{value:Array.from({length:6},()=>new T.Vector4(0,0,0,99))},sun:{value:V(-.13,.262,-.957).normalize()},
  /* art direction: night 0..1 turns the same world to the prologue's last night; veil = passing sandstorm; quake 0..1; star = the one star that can go out */
- night:{value:0},veil:{value:0},quake:{value:0},star:{value:1},wind:{value:V(-4,0,3)},woff:{value:V()},gust:{value:0}};
+ night:{value:0},veil:{value:0},quake:{value:0},star:{value:1},big:{value:0},wind:{value:V(-4,0,3)},woff:{value:V()},gust:{value:0}};
 /* one wind for everything: metres per second, gust 0..1. Written by updateLevel, read by sand, dust, cloth, sound. */
 export const WIND={v:U.wind.value,gust:0};
 
@@ -94,15 +94,15 @@ const NOISE=`float h3(vec3 p){p=fract(p*.3183099+.1);p*=17.;return fract(p.x*p.y
 float vn(vec3 x){vec3 i=floor(x),f=fract(x);f=f*f*(3.-2.*f);return mix(mix(mix(h3(i),h3(i+vec3(1,0,0)),f.x),mix(h3(i+vec3(0,1,0)),h3(i+vec3(1,1,0)),f.x),f.y),mix(mix(h3(i+vec3(0,0,1)),h3(i+vec3(1,0,1)),f.x),mix(h3(i+vec3(0,1,1)),h3(i+vec3(1,1,1)),f.x),f.y),f.z);}
 float fbm(vec3 p){float s=0.,a=.5;for(int i=0;i<5;i++){s+=a*vn(p);p=p*2.03+7.1;a*=.5;}return s;}`;
 /* the air: one function is both the sky and the colour every distant thing fades into, so silhouettes dissolve exactly into what is behind them */
-export const AIR=`uniform vec3 uFogC,uSun,uS2,uS3,uSg;uniform float uFogD,uStorm,uNight,uVeil;
+export const AIR=`uniform vec3 uFogC,uSun,uS2,uS3,uSg;uniform float uBig,uFogD,uStorm,uNight,uVeil;
 vec3 air(vec3 r){float y=max(r.y,0.),s=max(dot(r,uSun),0.);vec3 c=mix(uFogC,uS2,smoothstep(0.,.34,y));c=mix(c,uS3,smoothstep(.16,.92,y));
- c*=.74+.42*smoothstep(-.6,1.,dot(normalize(r.xz+1e-4),normalize(uSun.xz)));c+=uSg*.52*pow(s,5.)*.40*exp(-y*1.6)+uSg*1.05*pow(s,34.)*.50+vec3(1.5,.9,.5)*pow(s,420.)*.55;
+ c*=.74+.42*smoothstep(-.6,1.,dot(normalize(r.xz+1e-4),normalize(uSun.xz)));c+=uSg*.52*pow(s,5.)*.40*exp(-y*1.6)+uSg*1.05*pow(s,34.)*.50+vec3(1.5,.9,.5)*pow(s,420.)*.55*(1.-uBig);if(uBig>.001){float bg=uBig*(1.-uNight);c=mix(c,c*vec3(.50,.42,.42),min(bg*.8,1.)*(1.-pow(s,3.)));c*=1.-.62*clamp((uBig-1.)*2.,0.,1.);c+=(vec3(1.5,.46,.10)*pow(s,14.)*.42+vec3(1.,.30,.07)*pow(s,3.)*.10)*bg;}
  vec3 n=mix(vec3(.030,.032,.040),vec3(.0045,.005,.0075),smoothstep(0.,.45,y))+vec3(.10,.085,.075)*pow(s,60.)*.35;return mix(c,n,uNight);}
 /* height fog, integrated along the ray. clear for the first metres, thick and low far away */
 float tau(vec3 p){vec3 d=p-cameraPosition;float l=length(d),H=24.,y0=max(cameraPosition.y,-2.),k=d.y/H,f=exp(-y0/H)*(abs(k)<.01?1.:(1.-exp(-k))/k);return max(l-6.,0.)*uFogD*f*(1.+uStorm*3.6+uVeil*2.6)+l*uFogD*.10;}
 vec3 haze(vec3 c,vec3 p){vec3 r=normalize(p-cameraPosition);float f=1.-exp(-tau(p));vec3 a=air(normalize(vec3(r.x,max(r.y,.015)+.01,r.z)));a=mix(a,uFogC*.62,(uStorm*.75+uVeil*.55)*(1.-uNight));return mix(c,a,f);}
 `;
-export const airU=()=>({uFogC:U.fogC,uSun:U.sun,uFogD:U.fogD,uStorm:U.storm,uNight:U.night,uVeil:U.veil,uS2:U.s2,uS3:U.s3,uSg:U.sg});
+export const airU=()=>({uBig:U.big,uFogC:U.fogC,uSun:U.sun,uFogD:U.fogD,uStorm:U.storm,uNight:U.night,uVeil:U.veil,uS2:U.s2,uS3:U.s3,uSg:U.sg});
 export const PLANET={dir:{value:V(-.545,.43,-.80).normalize()},rad:{value:.275},n:{value:V(.34,.80,.49).normalize()}};
 function skyMat(env){return new T.ShaderMaterial({side:T.BackSide,depthWrite:false,fog:false,defines:env?{ENV:1}:{},uniforms:{...airU(),t:U.time,dead:{value:0},star:U.star,pd:PLANET.dir,pr:PLANET.rad,pn:PLANET.n},vertexShader:'varying vec3 d;void main(){d=position;vec4 p=projectionMatrix*mat4(mat3(modelViewMatrix))*vec4(position,1.);gl_Position=p.xyww;}',
  fragmentShader:NOISE+AIR+`varying vec3 d;uniform vec3 pd,pn;uniform float t,dead,star,pr;
@@ -117,12 +117,17 @@ function skyMat(env){return new T.ShaderMaterial({side:T.BackSide,depthWrite:fal
    /* ring shadow */float k=-dot(n,pn)/dot(uSun,pn);if(k>0.){float rr=length(n+uSun*k);add*=1.-.55*smoothstep(1.35,1.5,rr)*smoothstep(2.25,2.1,rr);}}
   float den=dot(r,pn),tp=dot(P,pn)/den;if(tp>0.){vec3 q=r*tp-P;float rr=length(q);if(rr>1.32&&rr<2.34){float a=.30+.70*vn(vec3(rr*23.,3.,1.));a*=.65+.35*vn(vec3(rr*71.,1.,5.));a*=smoothstep(1.32,1.46,rr)*smoothstep(2.34,2.24,rr)*(1.-.92*smoothstep(.035,.0,abs(rr-1.985)-.018));float bs=dot(q,uSun),sh=1.;if(bs<0.){float m=length(q-uSun*bs);sh=smoothstep(.96,1.04,m);}
     vec3 rc=vec3(.92,.70,.50)*a*sh*.60;if(tp<ts)add=mix(add,rc,a*.55)+rc*.35;else add+=rc*(1.-body);}}
-  c=c*(1.-.16*body*clr)+add*clr*mix(.62,.16,uNight);}
+  add*=1.-min(uBig,1.)*.96;c=c*(1.-.16*body*clr*(1.-min(uBig,1.)))+add*clr*mix(.62,.16,uNight);}
  /* few stars, only where the air is thin */
  {vec3 q=r*150.,i=floor(q);float k=h3(i);if(k>.9972){vec3 f=fract(q)-.5;float s=smoothstep(.34,.0,length(f));c+=vec3(1.,.93,.84)*s*(k-.9972)*170.*mix(smoothstep(.42,.80,y)*.55,smoothstep(.02,.2,y)*.35,uNight);}
   vec3 L=normalize(vec3(.30,.60,-.74));float a=acos(clamp(dot(r,L),-1.,1.));c+=vec3(1.,.90,.78)*(smoothstep(.0021,.0008,a)*5.+exp(-a*150.)*.45)*star;}
  /* the sun: 3.4 degrees wide, limb darkened, eaten by haze from below */
- {float a=acos(clamp(dot(r,uSun),-1.,1.)),R=mix(.0297,.0040,uNight);float e=smoothstep(R,R*.955,a),m=sqrt(max(1.-a*a/(R*R),0.));c=mix(c,mix(vec3(5.2,2.15,.75),vec3(13.,8.2,4.4),pow(m,.55))*mix(.62,1.,smoothstep(-R,R,r.y-uSun.y)),e*(1.-.8*(uStorm*.7+uVeil*.5)));}
+ {float a=acos(clamp(dot(r,uSun),-1.,1.)),R=mix(.0297,.0040,uNight);float e=smoothstep(R,R*.955,a),m=sqrt(max(1.-a*a/(R*R),0.));c=mix(c,mix(vec3(5.2,2.15,.75),vec3(13.,8.2,4.4),pow(m,.55))*mix(.62,1.,smoothstep(-R,R,r.y-uSun.y)),e*(1.-.8*(uStorm*.7+uVeil*.5)));
+  /* the great sun: a burning world hung behind whoever stands in front of it, cracked, with thin rays engraved around it */
+  if(uBig>.001&&uNight<.9){float Q=.245*uBig;vec3 T=normalize(cross(vec3(0.,1.,0.),uSun)),B=cross(uSun,T);vec2 q=vec2(dot(r,T),dot(r,B))/sin(max(Q,.001));float l=dot(r,uSun)>0.?length(q):9.;
+   if(l<1.02){vec3 n=vec3(q,sqrt(max(1.-l*l,0.)));float w=fbm(n*2.6+vec3(0.,t*.03,t*.05)),f=fbm(n*vec3(7.,11.,7.)+w*4.2+vec3(t*.05,-t*.09,0.)),cr=1.-abs(2.*fbm(n*5.+w*3.4-vec3(0.,t*.05,0.))-1.);f=f*.55+w*.30+pow(cr,7.)*.34;
+    vec3 k=mix(vec3(.16,.012,.003),vec3(.95,.17,.018),smoothstep(.26,.50,f));k=mix(k,vec3(2.3,.78,.13),smoothstep(.48,.66,f));k=mix(k,vec3(4.6,2.5,.85),smoothstep(.68,.90,f));k*=.72+.55*pow(l,4.);k+=vec3(2.0,.55,.10)*smoothstep(.88,1.,l)*.7;c=mix(c,k,smoothstep(1.012,.992,l)*(1.-uNight)*(1.-.55*uStorm));}
+   else if(l<2.6){float an=atan(q.y,q.x),m=an/6.28318*72.,i=floor(m),h=h3(vec3(mod(i+72.,72.),3.,7.)),L=1.10+.16*step(.5,h)+.42*step(.80,h)+.25*h,x=abs(fract(m)-.5)*6.28318/72.*l;float ln=smoothstep(.0075,.002,x)*smoothstep(L,L-.10,l)*smoothstep(1.03,1.06,l);c+=vec3(1.7,.72,.24)*ln*.75*uBig;c+=vec3(1.5,.42,.08)*exp(-(l-1.)*5.5)*.62*uBig;}}}
  #endif
  c=mix(c,uFogC*.62,(uStorm*.75+uVeil*.55)*(1.-.6*smoothstep(.1,.9,y))*(1.-uNight));c=mix(c,vec3(dot(c,vec3(.33)))*vec3(.62,.62,.66),dead*.75);gl_FragColor=vec4(c,1.);}`})}
 
@@ -422,7 +427,7 @@ export class Cloth{
   const dx=w*s/(nx-1),dy=h*s/(ny-1);const first=!this.on;if(!first&&p[0].distanceTo(A(at[0]-w/2,at[1],at[2]))>4*s)this.on=0;for(let i=0;i<nx;i++){const u=i/(nx-1)-.5,a=A(at[0]+u*w,at[1]-Math.abs(u)*(this.sag||0),at[2]+(this.curve||0)*u*u*4);p[i].copy(a);o[i].copy(a)}
   if(!this.on){for(let j=1;j<ny;j++)for(let i=0;i<nx;i++){const k=j*nx+i;p[k].copy(p[i]).y-=j*dy;o[k].copy(p[k])}this.on=1}
   const st=2,q=Math.min(dt,.03)/st,fl=rig.g.position.y+.03;const back=V(0,0,this.front?1:-1).applyQuaternion(rig.g.getWorldQuaternion(qa)),an=p[(nx/2)|0].clone(),hip=rig.bone('hips',V()),chest=rig.bone('spine003',V()),cr=(this.cr||.17)*s,kn=[rig.bone('shinL'),rig.bone('shinR')];
-  if(this.cloak){/* a wind from behind presses it to the back, it never folds it over the chest */const d=wind.x*back.x+wind.z*back.z;wind=wind.clone();if(d<0){wind.x-=back.x*d*.92;wind.z-=back.z*d*.92}}for(let n=0;n<st;n++){for(let j=1;j<ny;j++)for(let i=0;i<nx;i++){const k=j*nx+i,P=p[k],O=o[k],t=U.time.value;const gx=wind.x*(1+.5*Math.sin(t*2.3+i*.8+j*.55))+Math.sin(t*5.1+j*.9+i)*.8,gz=wind.z*(1+.5*Math.sin(t*1.9+i*.6+j*.7))+Math.cos(t*4.3+i*1.1)*.8;va.copy(P).sub(O).multiplyScalar(.972);O.copy(P);P.add(va);P.x+=gx*q*q;P.z+=gz*q*q;P.y-=(9.8*(drop||1)*Math.sqrt(s)-Math.sin(t*3+i)*.8)*q*q}
+  if(this.cloak){/* a wind from behind presses it to the back, it never folds it over the chest */const d=wind.x*back.x+wind.z*back.z;wind=wind.clone();if(d<0){wind.x-=back.x*d*.92;wind.z-=back.z*d*.92}}/* the edge the wind meets first hangs, the far edge flies: a fan, not a ribbon */const wl=Math.hypot(wind.x,wind.z),fan=this.cloak?cl((wl-7)/8):0,ax=p[nx-1].x-p[0].x,az=p[nx-1].z-p[0].z,sg=ax*wind.x+az*wind.z>0?1:-1,FN=i=>1+fan*((sg>0?i/(nx-1):1-i/(nx-1))*1.25-.85);for(let n=0;n<st;n++){for(let j=1;j<ny;j++)for(let i=0;i<nx;i++){const k=j*nx+i,P=p[k],O=o[k],t=U.time.value;const fk=FN(i);const gx=wind.x*fk*(1+.5*Math.sin(t*2.3+i*.8+j*.55))+Math.sin(t*5.1+j*.9+i)*.8,gz=wind.z*fk*(1+.5*Math.sin(t*1.9+i*.6+j*.7))+Math.cos(t*4.3+i*1.1)*.8;va.copy(P).sub(O).multiplyScalar(.972);O.copy(P);P.add(va);P.x+=gx*q*q;P.z+=gz*q*q;P.y-=(9.8*(drop||1)*Math.sqrt(s)-Math.sin(t*3+i)*.8)*q*q}
    for(let it=0;it<4;it++){for(let j=0;j<ny;j++)for(let i=0;i<nx;i++){const k=j*nx+i;if(i<nx-1)this.c(k,k+1,dx*(1+flare*j/ny),j===0,j===0);if(j<ny-1)this.c(k,k+nx,dy,j===0,false)}
     for(let k=nx;k<p.length;k++){const P=p[k];for(const[C,r]of[[hip,cr*1.02],[chest,cr*1.15],[kn[0],cr*.62],[kn[1],cr*.62]]){va.copy(P).sub(C);const vy=va.y;va.y*=.45;const d=va.length();if(d<r){va.multiplyScalar(r/Math.max(d,.01));P.x=C.x+va.x;P.z=C.z+va.z}}if(this.cloak){const d=(P.x-an.x)*back.x+(P.z-an.z)*back.z,m=-.015*s;if(d<m){P.x+=back.x*(m-d);P.z+=back.z*(m-d)}}if(P.y<fl)P.y=fl}}}
   for(let k=0;k<p.length;k++)p[k].toArray(this.arr,k*3);this.geo.attributes.position.needsUpdate=true;this.geo.computeVertexNormals()}
