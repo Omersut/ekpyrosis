@@ -143,3 +143,8 @@ html,body,canvas,#pad,#pad *,#hud,button{touch-action:none;-webkit-tap-highlight
 .touch #lfp{top:64px}.touch #nt2{right:calc(max(20px,env(safe-area-inset-right)) + 52px)}.portrait.touch #nt2{right:16px}
 .touch #pe{background:none!important;position:relative}.touch #pe::before{content:"";position:absolute;inset:5px;border-radius:50%;background:conic-gradient(#ffdca8 calc(var(--p)*360deg),#eadfca2e 0);-webkit-mask:radial-gradient(circle,#0000 0 63%,#000 67%);mask:radial-gradient(circle,#0000 0 63%,#000 67%)}
 @media(max-height:480px){.bkw{gap:13px;width:min(100%,calc((100vh - 142px)*1.9))}.rbs{position:relative;z-index:2}}
+
+/* the maker's mark: only where the menu is */
+#by{position:fixed;z-index:31;right:max(22px,env(safe-area-inset-right));top:max(16px,env(safe-area-inset-top));font:400 13px/1 'Sofia Sans Semi Condensed',sans-serif;letter-spacing:.04em;color:#d9cdb8;opacity:0;pointer-events:none;text-decoration:none;transition:opacity .5s;padding:6px 0}
+#by b{font-weight:600;color:#f0dfbf}
+body[data-screen=menu] #by{opacity:.62;pointer-events:auto}body[data-screen=menu] #by:is(:hover,:focus-visible){opacity:1}body[data-screen=menu] #by:not([href]){pointer-events:none}
