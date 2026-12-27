@@ -9,6 +9,7 @@ import android.view.View;
 import android.view.WindowInsets;
 import android.view.WindowInsetsController;
 import android.view.WindowManager;
+import android.webkit.RenderProcessGoneDetail;
 import android.webkit.WebResourceRequest;
 import android.webkit.WebResourceResponse;
 import android.webkit.WebSettings;
@@ -45,6 +46,7 @@ public class MainActivity extends Activity {
         s.setSupportZoom(false);
         s.setTextZoom(100);
         web.setWebViewClient(new Client());
+        web.setRendererPriorityPolicy(WebView.RENDERER_PRIORITY_IMPORTANT, true);
         setContentView(web);
         immersive();
         if (Build.VERSION.SDK_INT >= 33) getOnBackInvokedDispatcher().registerOnBackInvokedCallback(OnBackInvokedDispatcher.PRIORITY_DEFAULT, this::back);
@@ -73,6 +75,9 @@ public class MainActivity extends Activity {
     @Override protected void onDestroy() { web.destroy(); super.onDestroy(); }
 
     private class Client extends WebViewClient {
+        /* the system took the page's memory away: begin again instead of closing */
+        @Override public boolean onRenderProcessGone(WebView v, RenderProcessGoneDetail d) { recreate(); return true; }
+
         @Override public boolean shouldOverrideUrlLoading(WebView v, WebResourceRequest q) {
             Uri u = q.getUrl();
             if (HOST.equals(u.getHost())) return false;

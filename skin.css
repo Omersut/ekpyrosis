@@ -167,3 +167,6 @@ body[data-screen=menu] #by{opacity:.62;pointer-events:auto}body[data-screen=menu
 #brd [data-do=sign]{color:#ffc57c;font-size:1.35em;border-bottom:1px solid #ffc57c88}
 /* no words that cannot answer yet */#ld.wait #ldn,#ld.wait #ldh{visibility:hidden}
 #ldc{z-index:1}
+
+#swn{position:fixed;z-index:31;left:50%;bottom:22px;transform:translateX(-50%);margin:0;max-width:min(560px,86vw);text-align:center;text-wrap:balance;font:400 15px/1.35 'Sofia Sans Semi Condensed',sans-serif;color:#f2d9b6;display:none}
+html:lang(tr) #swn span[lang=en],html:not(:lang(tr)) #swn span[lang=tr]{display:none}body.sw[data-screen=menu] #swn{display:block}

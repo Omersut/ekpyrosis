@@ -8,7 +8,7 @@ const sc=m=>{const e=m.matrixWorld.elements;return Math.sqrt(Math.max(e[0]*e[0]+
 function pick(g,L,err){let i=0;for(let k=1;k<L.length;k++)if(L[k][2]<=err)i=k;g.setDrawRange(L[i][0],L[i][1])}
 function view(r,s,cam){const m=this,g=m.geometry,d=D.get(g);if(!d||!d.lv||g.index!==d.idx)return;const k=sc(m),b=g.boundingSphere;v.copy(b.center).applyMatrix4(m.matrixWorld);const R=b.radius*k,ds=v.distanceTo(cam.position);
  if(m.isSkinnedMesh&&ds>7){if(fN!==W.r.info.render.frame){fN=W.r.info.render.frame;fr.setFromProjectionMatrix(pm.multiplyMatrices(cam.projectionMatrix,cam.matrixWorldInverse))}sp.center.copy(v);sp.radius=R*1.7+.6;if(!fr.intersectsSphere(sp)){g.setDrawRange(0,0);return}}
- const H=W.comp.readBuffer.height||720,near=Math.max(ds-R,.35);pick(g,d.lv,px*near*2*Math.tan(cam.fov*Math.PI/360)/H/k)}
+ const H=W.comp.readBuffer.height||720,near=Math.max(ds-R,.35);pick(g,d.lv,px*[2.4,1.6,1,1][W.ql??2]*near*2*Math.tan(cam.fov*Math.PI/360)/H/k)}
 function shade(r,o,cam){const m=this,g=m.geometry,d=D.get(g);if(!d||!d.lv||g.index!==d.idx)return;const k=sc(m),b=g.boundingSphere;v.copy(b.center).applyMatrix4(m.matrixWorld);if(m.isSkinnedMesh&&v.distanceTo(W.sun.target.position)>44+b.radius*k*1.5){g.setDrawRange(0,0);return}pick(g,d.lv,(W.weak?.018:.007)/k)}
 function back(){const g=this.geometry,d=D.get(g);if(d&&d.lv&&g.index===d.idx)g.setDrawRange(0,d.lv[0][1]);else if(d&&g.index!==d.idx)g.setDrawRange(0,Infinity)}
 function hang(m){if(m.userData.lod)return;m.userData.lod=1;m.onBeforeRender=view;m.onBeforeShadow=shade;m.onAfterRender=m.onAfterShadow=back}
