@@ -170,3 +170,5 @@ body[data-screen=menu] #by{opacity:.62;pointer-events:auto}body[data-screen=menu
 
 #swn{position:fixed;z-index:31;left:50%;bottom:22px;transform:translateX(-50%);margin:0;max-width:min(560px,86vw);text-align:center;text-wrap:balance;font:400 15px/1.35 'Sofia Sans Semi Condensed',sans-serif;color:#f2d9b6;display:none}
 html:lang(tr) #swn span[lang=en],html:not(:lang(tr)) #swn span[lang=tr]{display:none}body.sw[data-screen=menu] #swn{display:block}
+/* inside a frame of another site (itch.io, CrazyGames) Chrome sometimes forgets to paint one of the words: each gets a sheet of its own */
+.mn .wd{will-change:transform,opacity;backface-visibility:hidden}
