@@ -160,3 +160,6 @@ body[data-screen=menu] #by{opacity:.62;pointer-events:auto}body[data-screen=menu
 #askc.done button:not(.got){opacity:.15}#askc .got{border-color:#ffb765;background:linear-gradient(90deg,#ffb76533,transparent)}
 .touch #askc{top:max(96px,20vh);right:auto;left:max(20px,env(safe-area-inset-left));width:min(21em,42vw);font-size:13px;transform:translateX(-14px)}.touch #askc.on{transform:none}.touch #askc button{padding:10px 12px}.portrait #askc{width:min(21em,76vw)}
 @media(max-height:480px){#askc{font-size:12.5px;top:88px}#askc p{font-size:18px;margin:0 0 2px}#askc button{padding:7px 10px}}
+
+#brd .ld{max-width:32em;margin:0 0 .9em;font-size:1.06em;line-height:1.45;color:#f0dfbf}.s-sign #dm{margin:.2em 0 .5em;opacity:.85}
+#brd [data-do=sign]{color:#ffc57c;font-size:1.35em;border-bottom:1px solid #ffc57c88}
