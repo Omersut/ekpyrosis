@@ -3,6 +3,8 @@ on:
   workflow_dispatch:
   push:
     paths: ['android/**', '.github/workflows/android.yml']
+permissions:
+  contents: write
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -15,3 +17,9 @@ jobs:
       - run: cd android && gradle --no-daemon assembleDebug bundleRelease
       - uses: actions/upload-artifact@v4
         with: { name: ekpyrosis-android, path: "android/app/build/outputs/apk/debug/*.apk\nandroid/app/build/outputs/bundle/release/*.aab" }
+      - name: Leave the packages on the build branch
+        run: |
+          mkdir out && cp android/app/build/outputs/apk/debug/*.apk out/ekpyrosis-test.apk && cp android/app/build/outputs/bundle/release/*.aab out/ekpyrosis-unsigned.aab
+          echo '{"git":{"deploymentEnabled":false}}' > out/vercel.json
+          cd out && git init -q -b build && git add -A && git -c user.name=build -c user.email=build@users.noreply.github.com commit -qm "${GITHUB_SHA::7}"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" build
