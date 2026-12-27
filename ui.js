@@ -40,6 +40,8 @@ drag: '<path d="M8 7L3 12L8 17M16 7L21 12L16 17"/>',
 /* one round thing, one line: carried by it, above it, up it */
 stoic: '<circle cx="12" cy="10.700" r="6"/><path d="M1 14.200Q12 21.400 23 14.200"/>', plato: '<circle cx="12" cy="6.500" r="4"/><path d="M1.500 20H22.500"/>', absurd: '<circle cx="10.500" cy="8.600" r="4.500"/><path d="M1.500 20L22.500 7.500"/>',
 };
+/* the thumbs' own signs: heavier lines, one idea each */
+const TI = { strike: '<path d="M20.500 3.500L9 15M20.500 3.500L19.700 7.600L10.400 16.900M20.500 3.500L16.400 4.300L7.100 13.600"/><path d="M5 12.500L11.500 19M7.600 16.400L3.500 20.500"/>', roll: '<path d="M3 17.500H8.500M2 12.500H7"/><path d="M11 18.500C15.500 18.500 19 15.500 19 11.500C19 8 16.500 5.500 13.500 5.500"/><path d="M16.800 2.500L13 5.600L16.600 9"/>', parry: '<path d="M12 3L19.500 5.800V11.500C19.500 16.200 16.400 19.600 12 21.500C7.600 19.600 4.500 16.200 4.500 11.500V5.800Z"/><path d="M8.500 12.200L11.200 14.900L16 9.300"/>', jump: '<path d="M6 13L12 7L18 13M6 18.500L12 12.500L18 18.500"/>', throw: '<path d="M3.500 20.500L14 10"/><path d="M11 5.500C14.500 3 19 3.500 20.500 5C20 8 18.500 11.500 15.800 13.200C15.600 10.500 13.600 8.500 11 8.200Z"/>', lock: '<circle cx="12" cy="12" r="6.500"/><path d="M12 2.500V7M12 17V21.500M2.500 12H7M17 12H21.500"/><circle class="f" cx="12" cy="12" r="1.600"/>', act: '<path d="M8 12.500V5.800A1.600 1.600 0 0 1 11.200 5.800V11M11.200 10.500V4.200A1.600 1.600 0 0 1 14.400 4.200V11M14.400 10.500V6A1.600 1.600 0 0 1 17.600 6V14.500C17.600 18.500 15.300 21 12 21C9 21 7.600 19.600 6 16.600L4.300 13.400A1.500 1.500 0 0 1 6.900 11.900L8 13.500"/>' };
 export const icon = (n, c = '') => `<svg class="ic ${c}" viewBox="0 0 24 24" aria-hidden="true">${I[n]}</svg>`;
 /* a planet's phase, 0 dark to 1 full: loading, special power and held buttons all use this one shape */
 const phase = (f, r = 9) => { f = cl(f); const x = Math.abs(1 - 2 * f) * r, a = 12 - r, b = 12 + r; return f < .01 ? '' : `M12 ${a}A${r} ${r} 0 0 1 12 ${b}A${x.toFixed(2)} ${r} 0 0 ${f < .5 ? 0 : 1} 12 ${a}Z`; };
@@ -116,13 +118,16 @@ export function initUI(ctx) {
     screen = name; back = bk; oc.style.height = ''; oc.innerHTML = html; ov.className = 's-' + name + ' ' + c + (o.still ? '' : ' in'); ov.hidden = false; ov.scrollTop = 0; B.dataset.screen = name;
     oc.querySelectorAll('.st').forEach((e, i) => e.style.setProperty('--i', i));
     oc.querySelectorAll('[data-do]').forEach(b => b.addEventListener('click', () => { ctx.wake?.(); sfx('ui', .6); acts[b.dataset.do]?.(b); }));
+    { let k = $('tbk'); if (!k) { k = document.createElement('button'); k.id = 'tbk'; k.tabIndex = -1; k.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6L18 18M18 6L6 18"/></svg>'; k.addEventListener('click', () => { sfx('ui', .6); const f = back; f && f(); }); document.body.append(k); } k.setAttribute('aria-label', t('u_back')); k.classList.toggle('on', !!bk && name !== 'menu' && name !== 'end'); }
     dress(); if (inp.dev !== 'touch') focus(typeof o.focus === 'string' ? oc.querySelector(o.focus) : null);
   }
   /* the words are type again, not grains: dress() has nothing left to do */
   function dress() {
   }
   let acts = {};
-  function close() { if (ov.hidden) return; ov.hidden = true; screen = ''; delete B.dataset.screen; document.activeElement?.blur?.(); }
+  /* the phone's own back key: a page closes, a run pauses, and only the first page lets the game go */
+  window.__back = () => { if (screen === 'menu' || !window.__h?.ready) return false; if (open()) { if (back) { sfx('ui', .6); back(); } return true; } if (cineOn) { ctx.do.skip(); return true; } ctx.do.pause(); return true; };
+  function close() { $('tbk')?.classList.remove('on'); if (ov.hidden) return; ov.hidden = true; screen = ''; delete B.dataset.screen; document.activeElement?.blur?.(); }
   function focus(e) { (e || oc.querySelector('.first') || items()[0])?.focus({ preventScroll: true }); }
   /* only a mouse that really moves takes the focus; a page opening under a resting cursor does not */
   oc.addEventListener('pointermove', e => { const b = e.pointerType === 'mouse' && (e.movementX || e.movementY) && e.target.closest('button:not(:disabled)'); if (b && document.activeElement !== b) { whMouse = 1; b.focus({ preventScroll: true }); whMouse = 0; } });
@@ -252,7 +257,7 @@ export function initUI(ctx) {
   }
   /* geometry: every orbit shares one centre far below, so the labels fall into a fan by themselves */
   function orbit() {
-    const W = innerWidth, H = innerHeight, po = B.classList.contains('portrait'), N = KO.length, fs = parseFloat(getComputedStyle(B).fontSize), top = po ? Math.max(92, H * .13) : Math.max(58, H * .115), p = po ? cl((H * .74 - top) / N, 46, 62) : cl((H * .70 - top) / N, 34, 58), R = po ? W * 1.02 : cl(W * .30, 250, 520), T0 = top + N * p + (po ? 6 : 10), cx = W / 2, cy = T0 + R, HH = Math.max(H, T0 + (po ? 210 : 170));
+    const W = innerWidth, H = innerHeight, po = B.classList.contains('portrait'), N = KO.length, fs = parseFloat(getComputedStyle(B).fontSize), top = po ? Math.max(92, H * .13) : (H < 480 ? 44 : Math.max(58, H * .115)), p = po ? cl((H * .74 - top) / N, 46, 62) : H < 480 ? cl((H * .84 - top) / N, 25, 40) : cl((H * .70 - top) / N, 34, 58), R = po ? W * 1.02 : cl(W * .30, 250, 520), T0 = top + N * p + (po ? 6 : 10), cx = W / 2, cy = T0 + R, HH = Math.max(H, T0 + (po ? 210 : 170));
     const r = KO.map((_, i) => cy - top - (i + .5) * p), hw = po ? W / 2 - 26 : Math.min(W / 2 - fs * 11, fs * 21), t0 = Math.asin(Math.min(.8, hw / r[0])), th = r.map(x => po ? Math.asin(hw / x) : t0); orb.g = { W, H: HH, cx, cy, R, p, r, th, po, T0 };
     oc.style.height = HH + 'px'; const c = $('orc'), dpr = Math.min(2, devicePixelRatio || 1); c.width = W * dpr; c.height = HH * dpr; c.style.height = HH + 'px'; orb.dpr = dpr;
     KO.forEach((k, i) => { const b = oc.querySelector(`.row[data-s=${k}]`), v = oc.querySelector(`.ovl[data-v=${k}]`), x = Math.sin(th[i]) * r[i], y = cy - Math.cos(th[i]) * r[i]; if (po) { b.style.cssText = `left:${cx - x}px;top:${y - fs * 1.62 - 6}px`; v.style.cssText = `right:${W - cx - x}px;top:${y - fs * 1.62 - 6}px`; } else { b.style.cssText = `right:${W - (cx - x) + 18}px;top:${y - 20}px`; v.style.cssText = `left:${cx + x + 18}px;top:${y - 20}px`; } });
@@ -429,9 +434,11 @@ export function initUI(ctx) {
   /* a line is a string, or {t, by, work?} as in lang.js: quotation, then author and work, small */
   const src = l => [l.by && esc(l.by), l.work && esc(l.work)].filter(Boolean).join(', '), quote = (l, c = '') => typeof l === 'string' ? `<blockquote class="${c}"><p>${esc(l)}</p></blockquote>` : `<blockquote class="${c}"><p>${esc(l.t ?? l.q)}</p></blockquote>`;
   let capG = null, capK = '';
+  /* on a phone the words stay between the two thumbs */
+  const midT = () => { if (inp.dev !== 'touch' || B.classList.contains('portrait') || cineOn) return null; const p = document.querySelector('#pad [data-a=throw]').getBoundingClientRect(), q = $('rng')?.getBoundingClientRect(), a = q && q.width ? Math.min(q.right, innerWidth * .27) + 12 : innerWidth * .24, z = p.width ? p.left - 12 : innerWidth * .68, H = innerHeight; return { size: Math.max(15.5, Math.min(24, H * .044)), wrap: z - a, x: (a + z) / 2 / innerWidth, y: 1 - 12 / H, ay: 1 }; };
   function caption(l) {
     const on = !!l && (ctx.set.sub || (l && l.force)), s = on ? (typeof l === 'string' ? l : l.t ?? l.q) : ''; if (s === capK && capG) return; capG?.end(); capG = null; capK = s; cap.textContent = s; if (!s) return;
-    const po = B.classList.contains('portrait'); capG = GR.say({ text: s, mat: l.mat || mat(), style: 'quote', size: Math.max(21, fsz(.046)), wrap: Math.min(innerWidth * (po ? .86 : l.w || .62), 980), x: po ? .5 : l.x || .5, y: l.y && !po ? l.y : cineOn ? .775 : po ? .20 : .925, hold: 1e9, in: 1.1, out: .9, share: .7 });
+    const po = B.classList.contains('portrait'); capG = GR.say({ text: s, mat: l.mat || mat(), style: 'quote', size: Math.max(21, fsz(.046)), wrap: Math.min(innerWidth * (po ? .86 : l.w || .62), 980), x: po ? .5 : l.x || .5, y: l.y && !po ? l.y : cineOn ? .775 : po ? .20 : .925, hold: 1e9, in: 1.1, out: .9, share: .7, ...(midT() || {}) });
   }
   function cinema(v) { cineOn = v; B.classList.toggle('cine', !!v); sk.hidden = !v; if (v) { skT = 3; sk.innerHTML = `${gl(inp.dev === 'pad' ? 'pause' : 'ok')}<span>${t('u_skip')}</span>`; $('tip').classList.remove('on'); } else { caption(''); qteEnd(); } }
   sk.addEventListener('click', () => ctx.do.skip());
@@ -462,14 +469,18 @@ export function initUI(ctx) {
   const c = {}, set = (e, k, v) => { const id = e.id + k; if (c[id] !== v) { c[id] = v; e.style.setProperty(k, v); return 1; } return 0; }, r3 = v => cl(v).toFixed(3);
   let nearK = '', nearG = null; let shown = 0, vT = 0, tipT = 0, lagP = 1, lagB = 1, prev = {}, bossD = 0, bossDT = 0, tsT = 0, fbs = new Map();
   { $('flk').innerHTML = `<span id="fls"></span>${gl('tea')}`; $('pwr').innerHTML = planet('phs') + gl('art'); $('ich').innerHTML = icon('heart'); $('ics').innerHTML = icon('foot');
-    document.querySelectorAll('#pad [data-a]').forEach(b => { const a = b.dataset.a; b.innerHTML = a === 'art' ? planet('phs2') : a === 'tea' ? icon('flask') + '<em></em>' : icon(a); b.addEventListener('pointerdown', e => { e.preventDefault(); b.classList.add('dn'); ctx.press(a); }); for (const q of ['pointerup', 'pointercancel', 'pointerleave']) b.addEventListener(q, () => { if (b.classList.contains('dn')) { b.classList.remove('dn'); ctx.rel(a); } }); });
+    document.querySelectorAll('#pad [data-a]').forEach(b => { const a = b.dataset.a; b.innerHTML = a === 'art' ? planet('phs2') : a === 'tea' ? icon('flask') + '<em></em>' : TI[a] ? `<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${TI[a]}</svg>` + (a === 'jump' ? '<span></span>' : '') : icon(a); b.addEventListener('pointerdown', e => { e.preventDefault(); b.classList.add('dn'); if (ctx.set.vib) try { navigator.vibrate?.(a === 'strike' ? 8 : 12); } catch (q) { } if (a === 'jump' && b.classList.contains('act')) { b._a = 'act'; ctx.press('act'); return; } b._a = a; ctx.press(a); if (a === 'strike') hold(b); }); for (const q of ['pointerup', 'pointercancel', 'pointerleave']) b.addEventListener(q, () => { if (b.classList.contains('dn')) { b.classList.remove('dn'); if (a === 'strike') unhold(b); ctx.rel(b._a || a); } }); });
     $('bz').innerHTML = icon('pause'); $('bz').addEventListener('click', () => ctx.do.pause()); prm.addEventListener('pointerdown', e => { if (inp.dev === 'touch') { e.preventDefault(); ctx.press('act'); setTimeout(() => ctx.rel('act'), 120); } }); }
+  /* the blow falls at once; kept under the thumb it is followed by the heavy one */
+  function hold(b) { clearInterval(b._h); const t0 = performance.now(); b._h = setInterval(() => { const k = Math.min(1, Math.max(0, (performance.now() - t0 - 120) / 300)); b.style.setProperty('--hold', k); if (k >= 1) { clearInterval(b._h); ctx.press('heavy'); if (ctx.set.vib) try { navigator.vibrate?.(22); } catch (q) { } setTimeout(() => { ctx.rel('heavy'); b.style.setProperty('--hold', 0); }, 160); } }, 24); }
+  function unhold(b) { clearInterval(b._h); b.style.setProperty('--hold', 0); }
   function hudOn(v) { shown = !!v; hud.classList.toggle('on', shown); $('pad').classList.toggle('on', shown); $('bz').hidden = !shown; if (shown) { vT = 3.500; labels(); } else { tipT = 0; tip.classList.remove('on'); } }
   const thE = [];
   function labels() { document.querySelectorAll('#pad [data-a]').forEach(b => b.setAttribute('aria-label', t('u_' + b.dataset.a))); $('bz').setAttribute('aria-label', t('u_pause')); }
-  let lang0 = '';
+  let lang0 = '', nrT = '', lkT = null;
+  function hudT(s) { const j = document.querySelector('#pad [data-a=jump]'), n = s.near && shown ? (s.near.ic && s.near.ic !== 'pass' && t('i_' + s.near.ic)) || s.near.text || '' : null, k = n === null ? '' : 'x' + n; if (k !== nrT) { nrT = k; j.classList.toggle('act', !!k); j.querySelector('span').textContent = n || ''; j.querySelector('svg').innerHTML = k ? TI.act : TI.jump; } const L = !!s.lock; if (L !== lkT) { lkT = L; document.querySelector('#pad [data-a=lock]').classList.toggle('held', L); } }
   /* s: see HudState in HANDOFF.md */
-  function update(dt, s) {
+  function update(dt, s) { if (inp.dev === 'touch') hudT(s);
     if (!s) GR.step(dt);
     if (lang0 !== ctx.set.lang) { lang0 = ctx.set.lang; document.documentElement.lang = lang0; labels(); relabel(); prev.near = 0; }
     if (screen === 'settings') drawOrb(dt); anchored(dt);
@@ -490,13 +501,13 @@ export function initUI(ctx) {
     const L = shown && s.lock; lkd.style.display = L ? '' : 'none'; if (L) { lkd.style.transform = `translate(${L.x * innerWidth}px,${L.y * innerHeight}px)`; if (prev.lb !== !!L.broken) { prev.lb = !!L.broken; lkd.classList.toggle('brk', prev.lb); } }
     { const T_ = s.thr || []; for (let i = 0; i < 3; i++) { let e = thE[i]; if (!e) { e = thE[i] = document.createElement('i'); e.className = 'thr'; document.body.append(e); } const q = T_[i]; e.classList.toggle('on', !!q && shown); if (q) { e.classList.toggle('red', !!q.r); e.style.transform = `translate(-50%,-50%) rotate(${(-q.a).toFixed(3)}rad) translateY(-34vmin) scale(${(.7 + .5 * q.k).toFixed(2)})`; } } }
     for (const f of s.foes || []) { let e = fbs.get(f.id); if (!e) { e = document.createElement('div'); e.className = 'fb'; e.innerHTML = '<i></i><u></u>'; bars.append(e); fbs.set(f.id, e); e._ = { h: 1, t: 0 }; } const q = e._; if (f.hp !== q.h || f.footing !== q.f) { if (f.hp < q.h || (q.f ?? 1) > f.footing) q.t = 3; q.h = f.hp; q.f = f.footing; e.style.setProperty('--h', r3(f.hp)); e.style.setProperty('--p', r3(f.footing)); } q.t -= dt; const on = shown && f.on && f.hp > 0 && (q.t > 0 || f.locked || f.aw); if (q.on !== on) { q.on = on; e.classList.toggle('on', on); } if (on) e.style.transform = `translate(${f.x * innerWidth}px,${f.y * innerHeight}px)`; }
-    { const q = $('ltk').getBoundingClientRect(), z = $('btk').getBoundingClientRect(), hh = innerHeight < 480 ? 11 : 15; GR.hud({ on: shown && vT > 0, hp: cl(hp), st: cl(st), dust: s.dust, pw: full, hasPw: false, fl: s.flasks, fm: inp.dev === 'touch' ? 0 : s.maxFlasks, box: { x: q.left + hh * 1.9, y: q.top, w: q.width, h: hh }, boss: { on: !!b?.on && shown, hp: b ? b.hp / b.mhp : 0, heat: b ? 1 - b.footing : 0, broken: b?.broken, name: b?.name, box: { x: z.left, y: z.top + 2, w: z.width, h: hh + 2 } } }); }
+    { const q = $('ltk').getBoundingClientRect(), z = $('btk').getBoundingClientRect(), hh = innerHeight < 480 ? 11 : 15; GR.hud({ on: shown && vT > 0, hp: cl(hp), st: cl(st), dust: s.dust, pw: full, hasPw: false, fl: s.flasks, fm: inp.dev === 'touch' ? 0 : s.maxFlasks, box: { x: q.left + hh * 1.9, y: q.top, w: q.width, h: hh }, boss: { on: !!b?.on && shown && !s.tgt, hp: b ? b.hp / b.mhp : 0, heat: b ? 1 - b.footing : 0, broken: b?.broken, name: b?.name, box: { x: z.left, y: z.top + 2, w: z.width, h: hh + 2 } } }); }
     if (s.near && shown && s.near.at && inp.dev !== 'touch') { if (nearK !== s.near.key) { nearK = s.near.key; nearG?.end(.4); sign('act', { at: s.near.at, t: 1e9, mat: 'ember', ic: s.near.ic || 'pass', tx: s.near.ic && s.near.ic !== 'pass' ? t('i_' + s.near.ic) : s.near.text }); nearG = sigs.get('act')?.g; } } else if (nearK) { nearK = ''; nearG = null; unsign('act'); }
     const nk = shown && s.near ? s.near.key + ctx.set.lang : ''; if (prev.near !== nk) { prev.near = nk; prm.classList.toggle('on', !!nk); if (nk) prm.innerHTML = /\{/.test(s.near.text) ? fill(s.near.text) : gl('act') + ' ' + s.near.text; }
   }
   /* angle: 0 = from ahead, clockwise, in radians. amount 0..1 */
   function hurt(angle = 0, amount = .5) { hurtE.style.setProperty('--a', angle + 'rad'); if (still.matches) return; hurtE.firstElementChild.animate([{ opacity: .35 + .5 * cl(amount) }, { opacity: 0 }], { duration: 420 + 380 * amount, easing: 'ease-out' }); }
-  function showTip(s, d = 2.600) { const p = String(s).replace(/\{\w+\}/g, '').trim(); capG?.end(); capK = ''; capG = GR.say({ text: p, mat: mat(), style: '', size: Math.max(19, fsz(.036)), wrap: innerWidth * .7, x: .5, y: .82, hold: d, share: .5 }); return; tip.innerHTML = `<span>${fill(s)}</span>`; tip.classList.remove('on'); void tip.offsetWidth; tip.classList.add('on'); tipT = d; }
+  function showTip(s, d = 2.600) { const p = String(s).replace(/\{\w+\}/g, '').trim(); capG?.end(); capK = ''; capG = GR.say({ text: p, mat: mat(), style: '', size: Math.max(19, fsz(.036)), wrap: innerWidth * .7, x: .5, y: .82, hold: d, share: .5, ...(midT() || {}) }); return; tip.innerHTML = `<span>${fill(s)}</span>`; tip.classList.remove('on'); void tip.offsetWidth; tip.classList.add('on'); tipT = d; }
   /* ================= lessons without sentences =================
      A sign hangs on the thing it is about: on the blade that is coming, on the hand with the flask, on the ground under you.
      The drawing is the act, the small mark is the button. Doing it once is what makes it go. */
@@ -512,9 +523,9 @@ export function initUI(ctx) {
   const ICP = { rest: ['M12 3C9 8 6 10 6 14.5A6 6 0 0 0 18 14.5C18 10 15 8 12 3Z', 'M4 22H20'], read: ['M12 6C9 4 6 4 3 5V19C6 18 9 18 12 20C15 18 18 18 21 19V5C18 4 15 4 12 6V20'], sit: ['M4 13H20M6 13V20M18 13V20M4 8H20'], pass: ['M6 21V4H18V21M3 21H21M14.5 12.5V13'] };
   function sign(a, o) {
     for (const k of [...sigs.keys()]) unsign(k); const tch = inp.dev === 'touch', c0 = document.createElement('canvas').getContext('2d'), mw = tch ? 0 : mark(c0, a), tx = o.tx || '', tw = tx ? (c0.font = '600 19px "Ysabeau Office",Georgia,serif', c0.measureText(tx).width + 14) : 0, g = GR.say({ mat: o.mat || (/hot/.test(o.c || '') ? 'ember' : mat()), size: 40, w: 62 + (tch ? 0 : 26 + mw) + tw, h: 62, icx: 30, icy: 32, draw: c => { c.save(); c.translate(4, 6); c.scale(2.2, 2.2); c.lineWidth = 1.55; c.lineJoin = 'miter'; for (const p of (o.ic && ICP[o.ic]) || PA[a] || []) c.stroke(new Path2D(p)); c.restore(); if (!tch) { c.globalAlpha = .7; c.fillRect(62, 31, 16, 1.6); c.globalAlpha = 1; c.save(); c.translate(84, 10); mark(c, a); c.restore(); } if (tx) { c.font = '600 19px "Ysabeau Office",Georgia,serif'; c.textBaseline = 'middle'; c.textAlign = 'left'; c.fillText(tx, 62 + (tch ? 0 : 26 + mw) + 8, 32); } }, at: o.at, ax: tch ? .5 : .30, ay: .5, hold: o.t ?? 5, in: .38, out: .7, ring: o.ring, share: .4 });
-    if (tch) document.querySelector(`#pad [data-a=${a}]`)?.classList.add('call'); sigs.set(a, { g, t: (o.t ?? 5) + .4 });
+    if (tch) document.querySelector(`#pad [data-a=${a === 'heavy' ? 'strike' : a === 'act' ? 'jump' : a}]`)?.classList.add('call'); sigs.set(a, { g, t: (o.t ?? 5) + .4 });
   }
-  function unsign(a) { document.querySelector(`#pad [data-a=${a}]`)?.classList.remove('call'); const s = sigs.get(a); if (!s) return; sigs.delete(a); s.g.end(); }
+  function unsign(a) { document.querySelector(`#pad [data-a=${a === 'heavy' ? 'strike' : a === 'act' ? 'jump' : a}]`)?.classList.remove('call'); const s = sigs.get(a); if (!s) return; sigs.delete(a); s.g.end(); }
   /* ================= names =================
      Nobody here is introduced twice in the same hand. The way a name is written is what is wrong with its owner. */
   let nmG = null; const NM = {half:'sand',turn:'sand',dry:'sand',type:'signal',cut:'bronze',lag:'sand',hush:'light'};

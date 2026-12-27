@@ -1,0 +1,65 @@
+/* the game in two hands, phone held sideways.
+   Six places, and each thing lives in one of them only:
+   left top: what he has left · middle top: what stands against him, or where to go · right top: pause, and under it what was found
+   left middle: lessons and questions · middle bottom: what is said · corners below: the two thumbs */
+.touch{--tu:clamp(52px,16.4vmin,92px);--er:max(16px,env(safe-area-inset-right));--el:max(16px,env(safe-area-inset-left));--eb:max(14px,env(safe-area-inset-bottom));--et:max(12px,env(safe-area-inset-top));--rw:calc(var(--er) + var(--tu)*3.55);--lw:calc(var(--el) + var(--tu)*2.5)}
+/* left thumb: the ring comes to where the thumb lands */
+.touch #stick{left:0;bottom:0;top:auto;width:44vw;height:66vh;border-radius:0;background:none}
+.touch #rng{position:absolute;left:var(--sx,calc(var(--el) + var(--tu)*1.02));top:var(--sy,calc(100% - var(--eb) - var(--tu)*.98));width:calc(var(--tu)*1.78);aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;border:1.5px solid #eadfca59;background:radial-gradient(closest-side,#0a070600 52%,#0a070666);transition:opacity .35s;opacity:.62;pointer-events:none}
+.touch #rng::before{content:"";position:absolute;left:50%;top:-1px;width:26px;height:9px;transform:translate(-50%,-50%);background:linear-gradient(90deg,#eadfca00,#ffcf9a,#eadfca00);opacity:0;transition:opacity .2s;rotate:var(--sa,0deg);transform-origin:50% calc(var(--tu)*.89)}
+.touch #stick.on #rng{opacity:1}.touch #stick.run #rng{border-color:#ffcf9a}.touch #stick.run #rng::before{opacity:0}
+.touch #nub{inset:auto;left:50%;top:50%;width:44%;height:44%;margin:-22%;background:radial-gradient(circle at 42% 36%,#fff3df,#d8c9ae 60%,#a99b84);opacity:.82;box-shadow:0 2px 12px #0009}
+/* right thumb: the blow in the corner, what keeps you alive around it, what you carry further out */
+.touch #pad button{right:auto;bottom:auto;left:calc(100vw - var(--er) - var(--tu)*.72 - var(--s)/2 + var(--tu)*var(--x));top:calc(100% - var(--eb) - var(--tu)*.72 - var(--s)/2 + var(--tu)*var(--y));width:var(--s);height:var(--s);color:#f3e8d6;background:radial-gradient(circle,#0a0706a8,#0a070680 70%,#0a070670);border:1.5px solid #eadfca66;box-sizing:border-box;transition:background .12s,border-color .12s,transform .08s,opacity .25s}
+.touch #pad button .ic{width:54%;height:54%;stroke-width:1.7;filter:drop-shadow(0 1px 2px #000a)}
+.touch #pad button.dn{background:radial-gradient(circle,#ffcf9a66,#ff9a4c33);border-color:#ffdca8;transform:scale(.94)}.touch #pad button.dn .ic{transform:none}
+.touch #pad [data-a=strike]{--s:calc(var(--tu)*1.34);--x:0;--y:0;border:2px solid #ffcf9ab8;background:radial-gradient(circle,#3a1a0fb0,#160b08b0)}.touch #pad [data-a=strike] .ic{width:58%;height:58%}
+.touch #pad [data-a=strike]::after{content:"";position:absolute;inset:-6px;border-radius:50%;background:conic-gradient(#ffcf9a calc(var(--hold,0)*360deg),#0000 0);-webkit-mask:radial-gradient(closest-side,#0000 92%,#000 93%);mask:radial-gradient(closest-side,#0000 92%,#000 93%)}
+.touch #pad [data-a=roll]{--s:calc(var(--tu)*.96);--x:-1.34;--y:.14}
+.touch #pad [data-a=parry]{--s:calc(var(--tu)*.96);--x:-1.02;--y:-.90}
+.touch #pad [data-a=jump]{--s:calc(var(--tu)*.88);--x:.02;--y:-1.32}
+.touch #pad [data-a=throw]{--s:calc(var(--tu)*.74);--x:-2.36;--y:-.36}
+.touch #pad [data-a=lock]{--s:calc(var(--tu)*.74);--x:-1.98;--y:-1.42}
+.touch #pad [data-a=art]{--s:calc(var(--tu)*.86);--x:-.96;--y:-1.98}
+.touch #pad [data-a=tea]{--s:calc(var(--tu)*.74);--x:.10;--y:-2.28}
+.touch #pad [data-a=heavy]{display:none}
+.touch #pad :is([data-a=throw],[data-a=lock],[data-a=tea]){border-color:#eadfca3d;background:#0a070680}.touch #pad :is([data-a=throw],[data-a=lock],[data-a=tea]) .ic{width:52%;height:52%;opacity:.92}
+.touch #pad [data-a=lock].held{border-color:#ff9a4c;color:#ffcf9a}
+.touch #pad em{right:-2px;bottom:-2px;min-width:18px;height:18px;padding:0 4px;box-sizing:border-box;border-radius:9px;background:#160b08;border:1px solid #eadfca55;font:600 12px/16px var(--ui);text-align:center;font-style:normal;color:#f3e8d6}
+.touch #pad .no{opacity:.42}.touch #pad #pe{position:absolute;border:0}.touch #pad #pe::before{inset:0}.touch #pad #pe:not(.rdy){opacity:0!important;pointer-events:none;transform:scale(.7)}.touch #pad #pe.rdy{opacity:1;background:radial-gradient(circle,#ff9a4c66,#160b08c0)!important}
+.touch #pad .call{border-color:#ffcf9a;animation:cal 1s ease-in-out infinite alternate}@keyframes cal{to{box-shadow:0 0 0 6px #ffb87040,0 0 22px #ff9a4c80}}
+/* what is within reach replaces the leap for a moment */
+.touch #pad [data-a=jump].act{border-color:#ffcf9a;background:radial-gradient(circle,#ff9a4c59,#160b08c0);animation:cal .8s ease-in-out infinite alternate}
+.touch #pad [data-a=jump] span{position:absolute;right:calc(100% + 10px);top:50%;transform:translateY(-50%);white-space:nowrap;max-width:32vw;overflow:hidden;text-overflow:ellipsis;font:600 15px/1.2 var(--ui);color:#ffe2bd;text-shadow:0 0 8px #000,0 1px 3px #000;padding:5px 10px;border-radius:14px;background:#0a0706b0;display:none}.touch #pad [data-a=jump].act span{display:block}
+.touch #prm{display:none!important}
+/* pause */
+.touch #bz{top:var(--et);right:var(--er);width:44px;height:44px;border-radius:50%;background:#0a070680;border:1.5px solid #eadfca3d;box-sizing:border-box}.touch #bz .ic{width:20px;height:20px}
+/* left top */
+.touch:not(.portrait) #vit{left:var(--el)!important;top:var(--et)!important;bottom:auto!important}
+/* middle top: one voice at a time. An enemy's name is more urgent than the way */
+.touch:not(.portrait) :is(#tgt,#gol){left:50%;top:var(--et);width:min(34vw,24em)}
+.touch:not(.portrait) #gol{position:fixed;transform:translate(-50%,0);text-align:center;font-size:14.5px!important;line-height:1.25;text-wrap:balance;margin:0;right:auto;bottom:auto}
+.touch body #gol,.touch:has(#tgt.on) #gol,.touch:has(#lfp.on) #gol,.touch:has(#bs.on) #gol{opacity:0!important}
+.touch:not(.portrait) #bs{left:50%;top:var(--et);width:min(34vw,24em)}
+/* found: under the pause, above the thumb */
+.touch:not(.portrait) #nt2{top:calc(var(--et) + 52px);right:var(--er);max-width:min(30vw,17em);gap:4px}.touch:not(.portrait) #nt2 .tst:nth-last-child(n+2){display:none}.touch .tst i{width:30px!important;height:30px!important}.touch .tst b{font-size:16px!important}
+.touch:not(.portrait) #lfp{left:50%;top:var(--et);transform:translate(-50%,-8px);padding:0;justify-items:center;text-align:center}.touch:not(.portrait) #lfp.on{transform:translate(-50%,0)}.touch:has(#tgt.on) #lfp,.touch:has(#bs.on) #lfp{opacity:0!important;pointer-events:none!important}
+.touch #toast{display:none}
+/* left middle */
+.touch:not(.portrait) #tut{left:var(--el);top:calc(var(--et) + 62px)}.touch:has(#askc.on) #tut{opacity:0!important}
+.touch:not(.portrait) #askc{left:var(--el);top:calc(var(--et) + 58px);width:min(20em,31vw);font-size:13px}.touch #askc.on{z-index:12}
+/* middle bottom: between the thumbs */
+.touch:not(.portrait):not(.cine) #cap{left:var(--lw);right:var(--rw);padding:0 6px var(--eb);background:none!important;min-height:0}.touch:not(.portrait):not(.cine) #cap blockquote p{font-size:15.5px;line-height:1.25;text-shadow:0 0 8px #000,0 1px 3px #000,0 0 2px #000}
+.touch:not(.portrait) #tip{display:none}
+/* pages: a way back that is always in the same corner */
+#tbk{display:none}.touch #tbk{position:fixed;z-index:40;top:var(--et);right:var(--er);width:46px;height:46px;border-radius:50%;border:1.5px solid #eadfca4d;background:#0a0706b0;color:#f3e8d6;place-items:center;padding:0}.touch #tbk.on{display:grid}.touch #tbk svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
+/* one way back is enough */.touch:has(#tbk.on) #ov .ft [data-do=back]{display:none}.touch:has(#tbk.on) #ov .ft:not(:has(:not([data-do=back]))){display:none}
+@media(max-height:480px){
+ .touch #ov.s-end h2{font-size:24px!important;margin:0!important}.touch #ov.s-end .sts{gap:0 1.7em;margin:4px 0;flex-wrap:nowrap}.touch #ov.s-end .sts dt{font-size:11.5px}.touch #ov.s-end .sts dd{font-size:18px;line-height:1.15}.touch #ov:is(.s-end,.s-sign) #dm{margin:2px 0;font-size:13.5px}
+ .touch #ov #brd{margin:0 0 4px;max-width:40em}.touch #ov #brd .ld{margin:0 0 4px;font-size:14px;line-height:1.3;max-width:none}.touch #ov #brd label{font-size:12.5px}.touch #ov #brd input:not([type=checkbox]){font-size:16px;margin:0;padding:1px 0}.touch #ov #brd .ck{font-size:11.5px;line-height:1.3;opacity:.86}.touch #ov #brd form{gap:4px 22px}.touch #ov #brd .lbd li:nth-child(n+3){display:none}.touch #ov.s-end .anl{display:none}.touch #ov.s-end .quote,.touch #ov.s-end blockquote{display:none}.touch #ov.s-end .rowb{margin-top:4px}
+ .touch #ov.s-beast #bst{margin-left:0;max-width:none;grid-template-columns:minmax(0,44vw) 1fr;overflow:hidden auto;align-items:center}.touch #ov.s-beast #bst h2{font-size:24px;margin:0}.touch #ov.s-beast #bst :is(q,blockquote,blockquote p){font-size:14.5px;line-height:1.28;margin:2px 0}.touch #ov.s-beast #bst{font-size:12.5px;line-height:1.35}.touch #ov.s-beast .bl{justify-content:flex-start;padding:6px 4px 2px;max-width:calc(100vw - var(--el)*2)}.touch #ov.s-beast .bl :is(button,span.un){width:42px;font-size:0!important}
+ .touch:not(.portrait) #ov.s-nb .ft{display:none}}
+/* a large tablet: nothing grows without end */
+@media(min-height:700px){.touch{--tu:84px}}
+.touch:not(.portrait) #ov.s-beast #oc{justify-content:stretch;justify-items:stretch;grid-template-columns:minmax(0,1fr)}.touch:not(.portrait) #ov.s-beast #bst{margin-left:0;max-width:none}.touch:not(.portrait) #ov.s-beast #bst>*{grid-column:1;grid-row:1}@media(min-width:900px){.touch:not(.portrait) #ov.s-beast .bl{position:static!important;flex-direction:row}}
+.touch.portrait #pad,.touch.portrait #hud{visibility:hidden}

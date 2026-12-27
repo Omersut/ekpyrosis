@@ -1,0 +1,22 @@
+plugins { id 'com.android.application' }
+def web = new File(rootDir, '..')
+tasks.register('web', Sync) {
+    from(web) {
+        include '*.js', '*.css', '*.html', 'yol.mp4', 'img/**', 'lib/**', 'data/**'
+        exclude 'film.js', 'shots2.js', 'cg.js', 'privacy.html', 'node_modules/**', 'android/**'
+        /* inside the phone it knows that it is an app: English first */
+        filesMatching('index.html') { filter { it.replace('<head>', '<head><script>window.APP=1</script>') } }
+    }
+    into layout.buildDirectory.dir('web/www')
+}
+android {
+    namespace 'com.omersut.ekpyrosis'
+    compileSdk 36
+    defaultConfig { applicationId 'com.omersut.ekpyrosis'; minSdk 26; targetSdk 36; versionCode 1; versionName '0.1.0' }
+    sourceSets.main.assets.srcDirs = [layout.buildDirectory.dir('web').get().asFile]
+    androidResources { noCompress 'bin', 'mp4', 'webp' }
+    compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
+    buildTypes { release { minifyEnabled false } }
+    lint { checkReleaseBuilds false }
+}
+preBuild.dependsOn 'web'

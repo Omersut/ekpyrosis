@@ -1,0 +1,8 @@
+<resources xmlns:tools="http://schemas.android.com/tools">
+    <style name="Game" parent="android:Theme.Material.NoActionBar.Fullscreen">
+        <item name="android:windowBackground">#ff1d1b1b</item>
+        <item name="android:windowLayoutInDisplayCutoutMode" tools:targetApi="28">shortEdges</item>
+        <item name="android:windowSplashScreenBackground" tools:targetApi="31">#ff140c0a</item>
+    </style>
+    <color name="ic">#140c0a</color>
+</resources>
