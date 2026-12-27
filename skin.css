@@ -163,3 +163,5 @@ body[data-screen=menu] #by{opacity:.62;pointer-events:auto}body[data-screen=menu
 
 #brd .ld{max-width:32em;margin:0 0 .9em;font-size:1.06em;line-height:1.45;color:#f0dfbf}.s-sign #dm{margin:.2em 0 .5em;opacity:.85}
 #brd [data-do=sign]{color:#ffc57c;font-size:1.35em;border-bottom:1px solid #ffc57c88}
+/* no words that cannot answer yet */#ld.wait #ldn,#ld.wait #ldh{visibility:hidden}
+#ldc{z-index:1}

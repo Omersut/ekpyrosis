@@ -1,5 +1,5 @@
 /* films the game by stepping its clock. Every shot stands alone */
-window.SH2=async(WX=-2,WZ=121,WY=Math.PI)=>{const {hgt}=await import(location.origin+'/level.js');const G=window.__h,W=G.W,c=W.cam,sm=k=>{k=Math.max(0,Math.min(1,k));return k*k*(3-2*k)},L=(a,b,k)=>a+(b-a)*k,P=()=>G.P,PI=Math.PI;let keep=null;
+window.SH2=async(WX=-2,WZ=121,WY=Math.PI)=>{const {hgt}=await import(new URL('level.js',document.baseURI).href);const G=window.__h,W=G.W,c=W.cam,sm=k=>{k=Math.max(0,Math.min(1,k));return k*k*(3-2*k)},L=(a,b,k)=>a+(b-a)*k,P=()=>G.P,PI=Math.PI;let keep=null;
 const V=P().p.constructor;const look=(p,q,f)=>{keep=[p,q,f]};let hs=0;let hd=1/96,ha=.55;const hand=()=>{hs+=hd;return[(Math.sin(hs*1.7)*.012+Math.sin(hs*3.1)*.006)*ha,(Math.sin(hs*2.1+1)*.010+Math.sin(hs*4.3)*.004)*ha]};
 const ap=()=>{if(!keep)return;const[p,q,f]=keep,h=hand();c.position.set(p[0]+h[0],Math.max(p[1]+h[1],G.wld==='pro'?-99:hgt(p[0],p[2])+.32),p[2]);c.up.set(0,1,0);c.lookAt(q[0]+h[1],q[1]+h[0],q[2]);const s=G.shake||0;if(s>.01){c.position.x+=(Math.random()-.5)*s*.10;c.position.y+=(Math.random()-.5)*s*.10}c.fov=f;c.updateProjectionMatrix();c.updateMatrixWorld(true)};
 const st=(n=1)=>{for(let i=0;i<n;i++)G.step(1/60)},rel=()=>{for(const k in G.K)G.K[k]=0},tap=a=>{G.K[a]=0;G.press(a);G.rel(a)};
