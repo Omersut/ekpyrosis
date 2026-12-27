@@ -173,3 +173,19 @@ html:lang(tr) #swn span[lang=en],html:not(:lang(tr)) #swn span[lang=tr]{display:
 /* inside a frame of another site (itch.io, CrazyGames) Chrome sometimes forgets to paint one of the words: each gets a sheet of its own */
 .mn .wd{will-change:transform,opacity;backface-visibility:hidden}
 .rk .rkn{margin:.9em 0 0;font-size:.92em;line-height:1.35;color:#eadfca;opacity:.62;text-wrap:balance}@media(max-height:480px){.rk .rkn{margin-top:.5em}}.portrait .rk .rkn{text-align:center}
+/* the question at the side: a dark sheet behind it, a warm edge, and it lights up once when it comes */
+#askc{padding:16px 18px 14px 20px;background:linear-gradient(90deg,#0c0706e8,#0c0706c4 70%,#0c070680);border-left:2px solid #ffb765;box-shadow:0 10px 50px #0009;top:32vh}
+#askc p{color:#ffcf9a;margin-bottom:10px}#askc button{border-left:0;background:#eadfca12;padding:11px 14px}#askc button+button{margin-top:5px}#askc small{opacity:.88}#askc kbd{background:#ffb765}
+#askc button:hover{background:#ffb76533}#askc.on:not(.done){animation:askin 1.5s ease-out .5s 1}@keyframes askin{0%{box-shadow:0 0 0 0 #ffb76500,0 10px 50px #0009}30%{box-shadow:0 0 46px 6px #ffb76566,0 10px 50px #0009}100%{box-shadow:0 0 0 0 #ffb76500,0 10px 50px #0009}}
+.touch #askc{padding:10px 12px}@media(max-height:480px){#askc{padding:9px 12px;top:84px}#askc p{margin-bottom:5px}#askc button+button{margin-top:3px}}
+/* settings: the one in hand is underlined at both ends */
+.row span,.ovl{position:relative}.ovl{height:40px}.row span::before,.ovl::before{content:"";position:absolute;left:0;right:0;bottom:-5px;height:2px;background:linear-gradient(90deg,#ffb765,#ffe2bd);transform:scaleX(0);transform-origin:left;transition:transform .32s var(--set)}.ovl::before{bottom:4px}.row:focus span::before,.ovl.on::before{transform:none}
+.row,.ovl{position:absolute}.portrait .ovl::before{bottom:-3px}
+/* which face: everything in one place, at the height of the eye */
+#ov.s-class.pg::before{background:linear-gradient(90deg,#0a0706f2,#0a0706d0 30%,#0a070600 56%)!important}
+#ov:not(.none).s-class #oc{justify-content:center;align-items:center;text-align:center;width:min(38vw,640px);max-width:none;margin-left:0;padding-top:0;padding-bottom:4vh}
+#ov.s-class h2{margin:0 0 .55em;max-width:none}#ov.s-class .hw{justify-content:center}#ov.s-class #hwl{max-width:21em}
+#sig{position:relative!important;inset:auto!important;flex:none;display:block;width:100%!important;height:min(36vh,350px)!important;margin:0 0 1.4vh;pointer-events:none}
+.portrait #ov.s-class #oc{width:auto;justify-content:flex-end}.portrait #ov.s-class.pg::before{background:linear-gradient(0deg,#0a0706f2,#0a0706c8 40%,#0a070600 74%)!important}.portrait #sig{height:22vh!important}
+@media(max-height:480px){#sig{height:34vh!important;margin-bottom:0}#ov.s-class h2{margin-bottom:.2em}#ov:not(.none).s-class #oc{width:44vw;padding-bottom:0}}
+#ov.s-class #hwl{text-wrap:balance}
