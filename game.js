@@ -1126,7 +1126,7 @@ const GOV=G.gov={eco:0,ms:0,n:0,cd:1.5,q:[],ex:undefined,
  b(){if(this.o){this.gl.endQuery(this.ex.TIME_ELAPSED_EXT);this.q.push(this.o);this.o=null}const q=this.q[0];if(q&&this.gl.getQueryParameter(q,this.gl.QUERY_RESULT_AVAILABLE)){if(!this.gl.getParameter(this.ex.GPU_DISJOINT_EXT)){const m=this.gl.getQueryParameter(q,this.gl.QUERY_RESULT)/1e6;if(m>0&&m<400)this.ms=this.ms?lerp(this.ms,m,.12):m}this.gl.deleteQuery(q);this.q.shift()}},
  up(real){if((this.cd-=real)>0||document.hidden)return;const lo=W.mobile?.70:.55,late=ft>(W.mobile?22:18.8),free=this.ex&&this.ms&&this.ms<10.5&&ft<17.8;let q=W.q;
   if(late&&(!this.ms||this.ms>11)){q=Math.max(lo,W.q*(this.ms?cl(Math.sqrt(12/this.ms),.80,.95):.9));this.cd=1.1;if(W.q<=lo+.01&&ft>24&&this.eco<2&&G.mode==='play'){this.eco++;quality(Math.max(0,set.gfx-this.eco));q=.75;this.cd=3}}
-  else if(free&&W.q<1){q=Math.min(1,W.q*Math.min(1.10,Math.sqrt(12/this.ms)));this.cd=2.6}
+  else if(free&&W.q<(W.mobile?1:1.14)&&(W.q<1||this.ms<8)){q=Math.min(W.mobile?1:1.14,W.q*Math.min(1.10,Math.sqrt(12/this.ms)));this.cd=2.6}
   if(Math.abs(q-W.q)>.025){W.q=q;G.rsz();ft=16.7}}};
 let lt=0,ft=16;G.rsz=()=>resize(innerWidth,innerHeight);
 /* fast screens (120, 144, 180) are followed in whole steps, so every frame stays on for equally long */
