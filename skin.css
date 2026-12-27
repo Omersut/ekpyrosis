@@ -148,3 +148,15 @@ html,body,canvas,#pad,#pad *,#hud,button{touch-action:none;-webkit-tap-highlight
 #by{position:fixed;z-index:31;right:max(22px,env(safe-area-inset-right));top:max(16px,env(safe-area-inset-top));font:400 13px/1 'Sofia Sans Semi Condensed',sans-serif;letter-spacing:.04em;color:#d9cdb8;opacity:0;pointer-events:none;text-decoration:none;transition:opacity .5s;padding:6px 0}
 #by b{font-weight:600;color:#f0dfbf}
 body[data-screen=menu] #by{opacity:.62;pointer-events:auto}body[data-screen=menu] #by:is(:hover,:focus-visible){opacity:1}body[data-screen=menu] #by:not([href]){pointer-events:none}
+
+/* the question in the corner */
+#askc{position:fixed;right:max(3.4vw,24px);top:36vh;width:min(23em,34vw);z-index:9;display:grid;gap:4px;font:400 clamp(14px,.95em,20px)/1.3 var(--ui);color:#eadfca;opacity:0;transform:translateX(14px);transition:opacity .7s,transform .9s cubic-bezier(.2,.8,.2,1);pointer-events:none;text-shadow:0 0 12px #000,0 1px 3px #000c}
+#askc.on{opacity:1;transform:none;pointer-events:auto}#askc.dim{opacity:.28;pointer-events:none}#askc.gone{opacity:0!important;pointer-events:none}
+#askc p{margin:0 0 6px;font:600 clamp(20px,1.35em,32px)/1.15 var(--gg);color:#f7ecd6;text-wrap:balance}
+#askc button{all:unset;cursor:pointer;display:grid;grid-template-columns:auto 1fr;gap:1px 11px;align-items:baseline;padding:9px 12px 9px 13px;border-left:1px solid #eadfca40;transition:border-color .3s,opacity .5s,background .3s}
+#askc button:hover{border-color:#ffcf9a;background:linear-gradient(90deg,#ffcf9a1c,transparent)}
+#askc kbd{grid-row:span 2;font:600 13px/1 var(--ui);color:#1c130c;background:#eadfca;border-radius:3px;padding:5px 7px;text-shadow:none}
+#askc b{font:italic 400 1.06em/1.28 "Brygada 1918",Georgia,serif;color:#f3e9d6}#askc small{grid-column:-2/-1;opacity:.72;font-size:.86em}
+#askc.done button:not(.got){opacity:.15}#askc .got{border-color:#ffb765;background:linear-gradient(90deg,#ffb76533,transparent)}
+.touch #askc{top:max(96px,20vh);right:auto;left:max(20px,env(safe-area-inset-left));width:min(21em,42vw);font-size:13px;transform:translateX(-14px)}.touch #askc.on{transform:none}.touch #askc button{padding:10px 12px}.portrait #askc{width:min(21em,76vw)}
+@media(max-height:480px){#askc{font-size:12.5px;top:88px}#askc p{font-size:18px;margin:0 0 2px}#askc button{padding:7px 10px}}
