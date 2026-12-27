@@ -31,7 +31,10 @@ function field(x,z){const r=hypot(x,z);nearest(x,z);const d=near[0]-near[2],n=vn
  let B=wild(x,z);const berm=near[1]+(1.9+2.3*n)*sm(d/6);B=mix(max(berm,near[1]+.4),B,ss(5,30,d));/* the road is a trough between dunes */
  const rim=2.6+2.2*vn(atan2(z,x)*2.2+9,1)+(z<0?-1.5*exp(-((atan2(x,-z)/.7)**2)):0);if(r<60)B=mix(rim*sm((r-21)/7)+.0,B,ss(26,52,r));
  const w1=1-sm(d/5.2),w2=1-sm((r-21)/5);return mix(mix(B,0,w2),near[1],w1)+.05*sin(x*1.1+z*.5)*sin(z*.8)*cl((r-22)/4)}
-function bake(){HG=new Float32Array(GW*GH);DG=new Float32Array(GW*GH);for(let j=0;j<GH;j++)for(let i=0;i<GW;i++){const x=GX+i*GS,z=GZ+j*GS,r=hypot(x,z);HG[j*GW+i]=r<21.3?0:field(x,z);if(r<21.3)nearest(x,z);DG[j*GW+i]=near[0]}
+/* working it out takes seconds on a slow machine, so the pack brings it ready (pk2/ground.py makes it from this very function; run it again when the road or the dunes change). Two bytes a point, each the difference from its neighbour */
+function brought(){const D=globalThis.HGRD;if(!D||D.n!==GW*GH)return 0;const un=(b,lo,hi)=>{const N=GW*GH,o=new Float32Array(N),q=new Uint16Array(N),k=(hi-lo)/65535;for(let i=0;i<N;i++){const x=i%GW,v=b[i]|b[N+i]<<8,p=x?(i>=GW?q[i-1]+q[i-GW]-q[i-GW-1]:q[i-1]):i?q[i-GW]:0;q[i]=v+p;o[i]=lo+q[i]*k}return o};HG=un(D.h,D.hl,D.hh);DG=un(D.d,D.dl,D.dh);delete globalThis.HGRD;return 1}
+export const grids=()=>{HG=DG=null;bake();return{HG,DG,GW,GH}};
+function bake(){if(brought())return;HG=new Float32Array(GW*GH);DG=new Float32Array(GW*GH);for(let j=0;j<GH;j++)for(let i=0;i<GW;i++){const x=GX+i*GS,z=GZ+j*GS,r=hypot(x,z);HG[j*GW+i]=r<21.3?0:field(x,z);if(r<21.3)nearest(x,z);DG[j*GW+i]=near[0]}
  for(let k=0;k<3;k++){const q=HG.slice();for(let j=1;j<GH-1;j++)for(let i=1;i<GW-1;i++){const x=GX+i*GS,z=GZ+j*GS;if(x*x+z*z<21.6*21.6)continue;const n=j*GW+i;HG[n]=q[n]*.36+(q[n-1]+q[n+1]+q[n-GW]+q[n+GW])*.11+(q[n-GW-1]+q[n-GW+1]+q[n+GW-1]+q[n+GW+1])*.05}}}
 function samp(G,x,z){let u=(x-GX)/GS,v=(z-GZ)/GS;u=cl(u,0,GW-1.001);v=cl(v,0,GH-1.001);const i=u|0,j=v|0,f=u-i,g=v-j,k=j*GW+i;return(G[k]*(1-f)+G[k+1]*f)*(1-g)+(G[k+GW]*(1-f)+G[k+GW+1]*f)*g}
 const inG=(x,z)=>x>=GX&&z>=GZ&&x<=GX+(GW-1.01)*GS&&z<=GZ+(GH-1.01)*GS;
