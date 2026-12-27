@@ -1,6 +1,6 @@
 /* EKPYROSIS, chapter 1: the road to the kneeling god. Static world, collision, wind and random events. */
 import * as T from 'three';
-import {PM,W,U,WIND,AIR,airU,land,texOf} from './world.js';
+import {liteGround,PM,W,U,WIND,AIR,airU,land,texOf} from './world.js';
 const {sin,cos,abs,min,max,hypot,atan2,PI,floor,sqrt,exp}=Math;
 const cl=(v,a=0,b=1)=>v<a?a:v>b?b:v,mix=(a,b,t)=>a+(b-a)*t,sm=t=>(t=cl(t),t*t*(3-2*t)),ss=(a,b,x)=>sm((x-a)/(b-a));
 
@@ -124,7 +124,7 @@ function ground(S){const xs=[],zs=[];const warp=(a,b,st,lo,hi,out)=>{let v=a,k=s
  .replace('#include <normal_fragment_maps>',`{vec2 r1=a1.xy*2.-1.,r2=a2.xy*2.-1.;r2=mat2(.978,-.208,.208,.978)*r2;vec2 g=mix(r1,r2,msk);g=(UA*g.x+VA*g.y)*calm*1.0*(1.-smoothstep(14.,55.,ds));vec2 mb=mg.xy*2.-1.;vec2 b=(UA*mb.x+VA*mb.y)*.62*(1.-lee*.7)*(1.-wear*.4)*smoothstep(.70,.94,vWN.y)*(1.-smoothstep(60.,190.,ds));vec2 nz_=(texture2D(uNT,p*.33).xy*2.-1.)*(.05+.34*wear)*(1.-smoothstep(10.,40.,ds));vec2 s=g+b+nz_;s*=1.-.65*str;if(uQuake>.01)s+=(texture2D(uNT,p*1.7+fract(uT*vec2(13.1,17.7))).xy*2.-1.)*uQuake*.8;
   vec2 t=(st1.xy*2.-1.)*1.25*(1.-smoothstep(25.,90.,ds))+(st2.xy*2.-1.)*.35;s=mix(s,t,cover);float dd=dh*(1.-smoothstep(10.,30.,ds));s+=vec2(dFdx(dd),dFdy(dd))*0.;vec3 wn=normalize(vWN+vec3(s.x,0.,s.y)*vWN.y);normal=normalize((viewMatrix*vec4(wn,0.)).xyz);}`)
  .replace('#include <lights_fragment_end>','#include <lights_fragment_end>\n{float sv=vD.w*smoothstep(-.01,.10,dot(normalize(vWN),uSun));reflectedLight.directDiffuse*=sv;reflectedLight.directSpecular*=sv;}reflectedLight.indirectDiffuse*=gA;reflectedLight.indirectSpecular*=gA;reflectedLight.indirectDiffuse+=str*sun_*vec3(.48,.37,.25)*.55*(1.-uNight);')
- .replace('#include <fog_fragment>','gl_FragColor.rgb=haze(gl_FragColor.rgb,vWp);')};
+ .replace('#include <fog_fragment>','gl_FragColor.rgb=haze(gl_FragColor.rgb,vWp);')};liteGround(m);
  const nx=xs.length,cuts=[0];zs.forEach((z,i)=>{for(const c of[22,96])if(z>=c&&zs[i-1]<c)cuts.push(i)});cuts.push(zs.length-1);
  /* one height sample per vertex, then sun visibility by marching the same field toward the sun: the far dunes get true long shadows without a second shadow map */
  const nz=zs.length,HH=new Float32Array(nx*nz);for(let j=0;j<nz;j++)for(let i=0;i<nx;i++)HH[j*nx+i]=hgt(xs[i],zs[j]);
