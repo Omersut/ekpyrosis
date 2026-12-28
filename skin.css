@@ -158,7 +158,7 @@ body[data-screen=menu] #by{opacity:.62;pointer-events:auto}body[data-screen=menu
 #askc button{all:unset;cursor:pointer;display:grid;grid-template-columns:auto 1fr;gap:1px 11px;align-items:baseline;padding:9px 12px 9px 13px;border-left:1px solid #eadfca40;transition:border-color .3s,opacity .5s,background .3s}
 #askc button:hover{border-color:#ffcf9a;background:linear-gradient(90deg,#ffcf9a1c,transparent)}
 #askc kbd{grid-row:span 2;font:600 13px/1 var(--ui);color:#1c130c;background:#eadfca;border-radius:3px;padding:5px 7px;text-shadow:none}
-#askc b{font:italic 400 1.06em/1.28 "Brygada 1918",Georgia,serif;color:#f3e9d6}#askc small{grid-column:-2/-1;opacity:.72;font-size:.86em}
+#askc b{font:600 1.12em/1.25 var(--ui);color:#ffe3bd}#askc small{grid-column:-2/-1;opacity:.66;font:italic 400 .9em/1.3 "Brygada 1918",Georgia,serif}
 #askc.done button:not(.got){opacity:.15}#askc .got{border-color:#ffb765;background:linear-gradient(90deg,#ffb76533,transparent)}
 .touch #askc{top:max(96px,20vh);right:auto;left:max(20px,env(safe-area-inset-left));width:min(21em,42vw);font-size:13px;transform:translateX(-14px)}.touch #askc.on{transform:none}.touch #askc button{padding:10px 12px}.portrait #askc{width:min(21em,76vw)}
 @media(max-height:480px){#askc{font-size:12.5px;top:88px}#askc p{font-size:18px;margin:0 0 2px}#askc button{padding:7px 10px}}

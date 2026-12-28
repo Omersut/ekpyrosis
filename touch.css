@@ -90,3 +90,5 @@
 body:not(.touch) :is(.s-class,.s-how) .hgo{margin-top:1.1em}body:not(.touch) .hgo .wd:hover{border-color:#ffcf9a;background:#3a1a0f}
 body:not(.touch) :is(.s-class,.s-how) .hw .wd:hover{opacity:1}
 #lie small{max-width:17em;font-size:15px;line-height:1.4;opacity:.75}
+.touch #askc button{grid-template-columns:minmax(0,1fr)!important}.touch #askc small{grid-column:1!important}
+@media(max-height:480px){.touch #askc button:not(.got) small{display:none}.touch #askc b{font-size:15px}.touch #askc button{padding:11px 12px!important}}
