@@ -66,7 +66,7 @@
 
 /* the masks, on a low screen: names in one row, everything above the edge */
 @media(max-height:480px) and (min-aspect-ratio:1/1){#sig{display:none!important}#ov:not(.none).s-class #oc{width:min(50vw,30em);padding:0}#ov.s-class .hw{flex-wrap:nowrap!important;gap:.2em 1.1em!important;margin:.1em 0 .3em!important}#ov.s-class .hw .wd{font-size:min(23px,2.9vw)!important;white-space:nowrap}#ov.s-class #hwl{min-height:0;font-size:15px;line-height:1.35}#ov.s-class .hgo{margin-top:.7em}#ov.s-class h2{font-size:22px!important}}
-.touch .s-class .hgo .wd,.touch .s-how .hgo .wd{padding:.35em 1.1em!important;border:1.5px solid #ffcf9a99;border-radius:2em;background:#160b08a0}
+.s-class .hgo .wd,.s-how .hgo .wd{padding:.35em 1.1em!important;border:1.5px solid #ffcf9a99;border-radius:2em;background:#160b08a0}
 .touch.portrait{--tu:clamp(44px,13.4vw,76px)!important}
 #dgo{position:fixed!important;left:50%;bottom:max(9vh,22px);translate:-50% 0}
 .touch:not(.portrait) #ov.s-beast #bst>.seal{grid-column:2!important;grid-row:1!important}
@@ -87,3 +87,5 @@
 @media(max-width:760px) and (min-width:560px){.sgw:has([data-r]){grid-template-columns:minmax(8em,auto) minmax(0,1fr)}#ov.s-settings #oc{margin-top:6px}}
 @media(max-height:480px){.touch #ov.s-settings .sgl{margin-right:46px}}
 .shg{display:none;align-self:center;font-size:.72em;opacity:.8}body[data-dev=pad] .shg{display:inline-flex}
+body:not(.touch) :is(.s-class,.s-how) .hgo{margin-top:1.1em}body:not(.touch) .hgo .wd:hover{border-color:#ffcf9a;background:#3a1a0f}
+body:not(.touch) :is(.s-class,.s-how) .hw .wd:hover{opacity:1}

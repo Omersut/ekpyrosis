@@ -134,7 +134,7 @@ export function initUI(ctx) {
   function close() { $('tbk')?.classList.remove('on'); if (ov.hidden) return; ov.hidden = true; screen = ''; delete B.dataset.screen; document.activeElement?.blur?.(); }
   function focus(e) { (e || oc.querySelector('.first') || items()[0])?.focus({ preventScroll: true }); }
   /* only a mouse that really moves takes the focus; a page opening under a resting cursor does not */
-  oc.addEventListener('pointermove', e => { const b = e.pointerType === 'mouse' && (e.movementX || e.movementY) && e.target.closest('button:not(:disabled)'); if (b && document.activeElement !== b) { whMouse = 1; b.focus({ preventScroll: true }); whMouse = 0; } });
+  oc.addEventListener('pointermove', e => { const b = e.pointerType === 'mouse' && (e.movementX || e.movementY) && e.target.closest('button:not(:disabled)'); /* where something is being chosen, passing over a name must not choose it */if (b && (b.dataset.c || b.dataset.d) && (screen === 'class' || screen === 'how')) return; if (b && document.activeElement !== b) { whMouse = 1; b.focus({ preventScroll: true }); whMouse = 0; } });
   oc.addEventListener('focusin', e => { if (e.target !== last && last) sfx('pick', .16); last = e.target; });
   function nav(a) {
     if (!open()) return false; const L = items(), e = document.activeElement, i = L.indexOf(e);
@@ -235,11 +235,11 @@ export function initUI(ctx) {
 
   /* ---- how heavy the road should be: asked once, before the first step ---- */
   function askHow(bk) {
-    let cur = -1; const go = () => { ctx.set.diff = cur; ctx.store(); ctx.apply('diff'); leave(ctx.do.newGame); };
+    let cur = -1, was = null; const go = () => { ctx.set.diff = cur; ctx.store(); ctx.apply('diff'); leave(ctx.do.newGame); };
     const sel = d => { if (d === cur) return; cur = d; oc.querySelector('.hw')?.style.setProperty('--d', d); oc.querySelectorAll('[data-d]').forEach(b => { b.classList.toggle('on', +b.dataset.d === d); b.setAttribute('aria-pressed', +b.dataset.d === d); }); const p = $('hwl'); p.classList.remove('on'); void p.offsetWidth; p.textContent = t('u_w' + d); p.classList.add('on'); cue('how', { d }); };
-    acts = { back: bk, go, how: b => { const d = +b.dataset.d; if (d !== cur) return sel(d); if (inp.dev !== 'touch') go(); } };
+    acts = { back: bk, go, how: b => { const d = +b.dataset.d, f = was; was = null; if (d !== cur) return sel(d); if (inp.dev !== 'touch' && f === null) go(); } };
     page('how', t('u_how'), `<div class="hw st">${[0, 1, 2].map(i => `<button class="wd" data-do="how" data-d="${i}" aria-describedby="hwl">${w(t('d' + i))}</button>`).join('')}</div><p id="hwl" aria-live="polite"></p><nav class="hgo st">${bt('go', t('u_take'))}</nav>`, bk, '', { focus: '[data-d="1"]' });
-    oc.querySelectorAll('[data-d]').forEach(b => b.addEventListener('focus', () => sel(+b.dataset.d))); sel(1);
+    oc.querySelectorAll('[data-d]').forEach(b => { b.addEventListener('pointerdown', () => { was = cur; }, true); b.addEventListener('focus', () => sel(+b.dataset.d)); }); sel(1);
   }
   /* ---- settings: everything is heard or seen while the page is open ---- */
   const ONOFF = ['u_off', 'u_on'], OPT = { lang: { en: 'English', tr: 'Türkçe' }, gfx: ['u_g0', 'u_g1', 'u_g2', 'u_g3'], diff: ['u_d0', 'u_d1', 'u_d2'], mus: 10, sfx: 10, shk: 10, sens: 10, vib: ONOFF, sub: ONOFF };
@@ -317,11 +317,11 @@ export function initUI(ctx) {
   }
   const MSRC = { stoic: ['Epictetus', 'Epiktetos'], plato: ['Plato', 'Platon'], absurd: ['Shakespeare', 'Shakespeare'] };
   function classCard(cb) {
-    let cur = null; const go = () => { acts = {}; sfx('wake', .8, 1.1); cb(); };
+    let cur = null, was = null; const go = () => { acts = {}; sfx('wake', .8, 1.1); cb(); };
     const sel = c => { if (c === cur) return; cur = c; oc.querySelectorAll('[data-c]').forEach(b => { b.classList.toggle('on', b.dataset.c === c); b.setAttribute('aria-pressed', b.dataset.c === c); }); const p = $('hwl'); p.classList.remove('on'); void p.offsetWidth; p.innerHTML = `${esc(t(c + 'A'))}<small>${esc(t(c + 'T'))} ${MSRC[c][ctx.set.lang === 'tr' ? 1 : 0]}</small>`; p.classList.add('on'); cue('class', { c }); sig = c; };
-    acts = { go, pick: b => { if (b.dataset.c !== cur) return sel(b.dataset.c); if (inp.dev !== 'touch') go(); } };
+    acts = { go, pick: b => { const f = was; was = null; if (b.dataset.c !== cur) return sel(b.dataset.c); if (inp.dev !== 'touch' && f === null) go(); } };
     show('class', `<canvas id="sig" aria-hidden="true"></canvas><h2 class="st">${t('u_choose')}</h2><div class="hw st">${['stoic', 'plato', 'absurd'].map(c => `<button class="wd" data-do="pick" data-c="${c}" aria-describedby="hwl">${w(t(c))}</button>`).join('')}</div><p id="hwl" aria-live="polite"></p><nav class="hgo st">${bt('go', t('u_wear'))}</nav>`, 'pg', null, { focus: `[data-c=${ctx.save.cls || 'stoic'}]` });
-    oc.querySelectorAll('[data-c]').forEach(b => { b.addEventListener('focus', () => sel(b.dataset.c)); b.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse') sel(b.dataset.c); }); }); sel(ctx.save.cls || 'stoic'); stars_(() => sig);
+    oc.querySelectorAll('[data-c]').forEach(b => { b.addEventListener('pointerdown', () => { was = cur; }, true); b.addEventListener('focus', () => sel(b.dataset.c)); }); sel(ctx.save.cls || 'stoic'); stars_(() => sig);
   }
   /* ---- memories: four phases of one planet, laid on the line of a bent back ---- */
   const PRE = { stoic: 'st', plato: 'pl', absurd: 'ab' }, PT = [[7, 66], [35, 36], [63, 22], [92, 30]];
