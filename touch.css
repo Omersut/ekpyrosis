@@ -62,4 +62,28 @@
 /* a large tablet: nothing grows without end */
 @media(min-height:700px){.touch{--tu:84px}}
 .touch:not(.portrait) #ov.s-beast #oc{justify-content:stretch;justify-items:stretch;grid-template-columns:minmax(0,1fr)}.touch:not(.portrait) #ov.s-beast #bst{margin-left:0;max-width:none}.touch:not(.portrait) #ov.s-beast #bst>*{grid-column:1;grid-row:1}@media(min-width:900px){.touch:not(.portrait) #ov.s-beast .bl{position:static!important;flex-direction:row}}
-.touch.portrait #pad,.touch.portrait #hud{visibility:hidden}
+.touch.portrait:not(.upr) #pad,.touch.portrait:not(.upr) #hud{visibility:hidden}
+
+/* the masks, on a low screen: names in one row, everything above the edge */
+@media(max-height:480px) and (min-aspect-ratio:1/1){#sig{display:none!important}#ov:not(.none).s-class #oc{width:min(50vw,30em);padding:0}#ov.s-class .hw{flex-wrap:nowrap!important;gap:.2em 1.1em!important;margin:.1em 0 .3em!important}#ov.s-class .hw .wd{font-size:min(23px,2.9vw)!important;white-space:nowrap}#ov.s-class #hwl{min-height:0;font-size:15px;line-height:1.35}#ov.s-class .hgo{margin-top:.7em}#ov.s-class h2{font-size:22px!important}}
+.touch .s-class .hgo .wd,.touch .s-how .hgo .wd{padding:.35em 1.1em!important;border:1.5px solid #ffcf9a99;border-radius:2em;background:#160b08a0}
+.touch.portrait{--tu:clamp(44px,13.4vw,76px)!important}
+#dgo{position:fixed!important;left:50%;bottom:max(9vh,22px);translate:-50% 0}
+.touch:not(.portrait) #ov.s-beast #bst>.seal{grid-column:2!important;grid-row:1!important}
+@media(max-height:480px){.touch .pg_ p{font-size:min(15px,3.9vh)!important;line-height:1.3!important}.touch .pg_ :is(small,em){font-size:11.5px!important}}
+/* settings */
+#ov.s-settings #oc{width:min(1080px,calc(100vw - 2*clamp(22px,5vw,80px)));max-width:none;display:block}
+.sgl{display:grid;grid-template-rows:repeat(5,auto);grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:0 clamp(28px,5vw,72px);margin-top:.6em}
+.sgw{display:grid;grid-template-columns:minmax(6.6em,.7fr) minmax(0,1.3fr);align-items:center;gap:12px;min-height:54px;border-bottom:1px solid #eadfca1f;font-family:var(--ui)}
+.srw{all:unset;cursor:pointer;color:#eadfca;font-size:1.05em;line-height:1.2;padding:8px 0;display:flex;align-items:center;gap:8px}.srw svg{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-width:1.5}.srw:focus-visible{color:#ffcf9a;text-decoration:underline;text-underline-offset:5px}
+.sgs{display:flex;border:1px solid #eadfca40;border-radius:9px;overflow:hidden;background:#0a070680}.sgb{all:unset;flex:1 1 0;text-align:center;cursor:pointer;color:#eadfcab8;font-size:.98em;line-height:1.1;padding:11px 4px;white-space:nowrap;border-left:1px solid #eadfca26}.sgb:first-child{border-left:0}.sgb.on{background:#ffcf9a;color:#1a0d07;font-weight:600}.sgb:hover:not(.on){background:#eadfca1a}
+.sgr{display:grid;grid-template-columns:1fr 1.6em;gap:12px;align-items:center}.sgr output{color:#eadfca;text-align:right;font-variant-numeric:tabular-nums}
+.sgr input{-webkit-appearance:none;appearance:none;width:100%;height:36px;margin:0;background:none;cursor:pointer;touch-action:pan-y}.sgr input::-webkit-slider-runnable-track{height:5px;border-radius:3px;background:linear-gradient(90deg,#ffcf9a calc(var(--f)*100%),#eadfca33 0)}.sgr input::-webkit-slider-thumb{-webkit-appearance:none;width:22px;height:22px;margin-top:-8.5px;border-radius:50%;background:#f3e8d6;border:0}.sgr input::-moz-range-track{height:5px;border-radius:3px;background:linear-gradient(90deg,#ffcf9a calc(var(--f)*100%),#eadfca33 0)}.sgr input::-moz-range-thumb{width:22px;height:22px;border-radius:50%;background:#f3e8d6;border:0}
+#ov.s-settings #nt{min-height:1.4em;margin:.8em 0 .4em;opacity:.8}.sgf{display:flex;flex-wrap:wrap;gap:0 26px}.touch:has(#tbk.on) .sgf [data-do=back]{display:none}
+@media(max-width:559px){.sgl{grid-auto-flow:row;grid-template-rows:none}}
+@media(max-height:480px){#ov.s-settings h2{font-size:22px!important;margin:0 0 .1em!important}.sgl{margin-top:0}.sgw{min-height:44px;font-size:14.5px}.sgb{padding:8px 3px}.sgr input{height:30px}#ov.s-settings #nt{margin:.4em 0 .1em;font-size:13px}}
+.srw{white-space:nowrap}#ov.s-settings.pg::before{background:#0a0706d9!important}
+@media(max-width:760px) and (min-width:560px){.sgw{grid-template-columns:minmax(5.6em,.62fr) minmax(0,1.38fr);gap:8px}.sgb{font-size:.92em}.srw svg{display:none}}
+@media(max-width:760px) and (min-width:560px){.sgw:has([data-r]){grid-template-columns:minmax(8em,auto) minmax(0,1fr)}#ov.s-settings #oc{margin-top:6px}}
+@media(max-height:480px){.touch #ov.s-settings .sgl{margin-right:46px}}
+.shg{display:none;align-self:center;font-size:.72em;opacity:.8}body[data-dev=pad] .shg{display:inline-flex}
