@@ -62,7 +62,7 @@
 /* a large tablet: nothing grows without end */
 @media(min-height:700px){.touch{--tu:84px}}
 .touch:not(.portrait) #ov.s-beast #oc{justify-content:stretch;justify-items:stretch;grid-template-columns:minmax(0,1fr)}.touch:not(.portrait) #ov.s-beast #bst{margin-left:0;max-width:none}.touch:not(.portrait) #ov.s-beast #bst>*{grid-column:1;grid-row:1}@media(min-width:900px){.touch:not(.portrait) #ov.s-beast .bl{position:static!important;flex-direction:row}}
-.touch.portrait:not(.upr) #pad,.touch.portrait:not(.upr) #hud{visibility:hidden}
+.touch.portrait #pad,.touch.portrait #hud{visibility:hidden}
 
 /* the masks, on a low screen: names in one row, everything above the edge */
 @media(max-height:480px) and (min-aspect-ratio:1/1){#sig{display:none!important}#ov:not(.none).s-class #oc{width:min(50vw,30em);padding:0}#ov.s-class .hw{flex-wrap:nowrap!important;gap:.2em 1.1em!important;margin:.1em 0 .3em!important}#ov.s-class .hw .wd{font-size:min(23px,2.9vw)!important;white-space:nowrap}#ov.s-class #hwl{min-height:0;font-size:15px;line-height:1.35}#ov.s-class .hgo{margin-top:.7em}#ov.s-class h2{font-size:22px!important}}
@@ -89,3 +89,4 @@
 .shg{display:none;align-self:center;font-size:.72em;opacity:.8}body[data-dev=pad] .shg{display:inline-flex}
 body:not(.touch) :is(.s-class,.s-how) .hgo{margin-top:1.1em}body:not(.touch) .hgo .wd:hover{border-color:#ffcf9a;background:#3a1a0f}
 body:not(.touch) :is(.s-class,.s-how) .hw .wd:hover{opacity:1}
+#lie small{max-width:17em;font-size:15px;line-height:1.4;opacity:.75}
