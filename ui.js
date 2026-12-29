@@ -156,7 +156,7 @@ export function initUI(ctx) {
     e.preventDefault(); return true;
   }
   /* after 18 s without input the menu words leave and only the shot remains */
-  function wake() { idleT = 0; if (B.classList.contains('far')) { B.classList.remove('far'); cue('menu.idle'); } if ($('ttl')?.classList.contains('arr') && performance.now() - arrT > 250) $('ttl').classList.remove('arr'); if (cineOn) skT = 3; }
+  function wake() { idleT = 0; if (B.classList.contains('far')) { B.classList.remove('far'); cue('menu.idle'); } if ($('ttl')?.classList.contains('arr') && performance.now() - arrT > 250) $('ttl').classList.remove('arr'); if (cineOn) skT = 9; }
   const bt = (d, s, c = '') => `<button class="wd ${c}" data-do="${d}">${w(s)}</button>`;
   const foot = (x = '') => `<div class="ft st">${bt('back', t('u_back'), 'sm')}${x}</div>`;
 
@@ -430,7 +430,7 @@ export function initUI(ctx) {
     const on = !!l && (ctx.set.sub || (l && l.force)), s = on ? (typeof l === 'string' ? l : l.t ?? l.q) : ''; if (s === capK && capG) return; capG?.end(); capG = null; capK = s; cap.textContent = s; if (!s) return;
     const po = B.classList.contains('portrait'); capG = GR.say({ text: s, mat: l.mat || mat(), style: 'quote', size: Math.max(21, fsz(.046)), wrap: Math.min(innerWidth * (po ? .86 : l.w || .62), 980), x: po ? .5 : l.x || .5, y: l.y && !po ? l.y : cineOn ? .775 : po ? .20 : .925, hold: 1e9, in: 1.1, out: .9, share: .7, ...(midT() || {}) });
   }
-  function cinema(v) { cineOn = v; B.classList.toggle('cine', !!v); sk.hidden = !v; if (v) { skT = 3; sk.innerHTML = `${gl(inp.dev === 'pad' ? 'pause' : 'ok')}<span>${t('u_skip')}</span>`; $('tip').classList.remove('on'); } else { caption(''); qteEnd(); } }
+  function cinema(v) { cineOn = v; B.classList.toggle('cine', !!v); sk.hidden = !v; if (v) { skT = 9; sk.innerHTML = `${gl(inp.dev === 'pad' ? 'pause' : 'ok')}<span>${t('u_skip')}</span>`; $('tip').classList.remove('on'); } else { caption(''); qteEnd(); } }
   sk.addEventListener('click', () => ctx.do.skip());
   /* {over, name, sub, hold}: the letters come down like dust, each at its own time */
   let titG = null; const titleOff = () => { titG?.end?.(.5); titG = null; };

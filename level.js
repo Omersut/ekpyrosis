@@ -61,7 +61,7 @@ let BG;function blk(P,I,kind){if(!BG)BG=new Uint8Array(GW*GH);for(let i=0;i<I.le
  for(let u=0;u<=n;u++)for(let v=0;v<=n-u;v++){const s=u/n,t=v/n,x=P[a]+(P[b]-P[a])*s+(P[c]-P[a])*t,y=P[a+1]+(P[b+1]-P[a+1])*s+(P[c+1]-P[a+1])*t,z=P[a+2]+(P[b+2]-P[a+2])*s+(P[c+2]-P[a+2])*t,q=Math.round((x-GX)/GS),r=Math.round((z-GZ)/GS);if(q<0||r<0||q>=GW||r>=GH)continue;const h=y-HG[r*GW+q];if(h>1.0&&h<4.0)BG[r*GW+q]=kind}}}
 export const rockAt=(x,z)=>{if(!BG)return 0;const q=Math.round((x-GX)/GS),r=Math.round((z-GZ)/GS);return q>=0&&r>=0&&q<GW&&r<GH?BG[r*GW+q]:0};
 export const LV={spawn:{x:0,z:150,yaw:PI},embers:[{x:-13.3,z:71,yaw:PI},{x:18.6,z:43.6,yaw:PI+.75}],gate:{x:0,z:24,open:true,fog:{value:1}},
- enemies:[{x:9.6,z:129.0,yaw:-.7,k:'c1',wake:13},{x:.5,z:103,yaw:1.2,k:'c5',wake:10},{x:-10.5,z:89,yaw:.2,k:'c2',wake:10},{x:-26.8,z:66.6,yaw:1.35,k:'c4',wake:9},{x:6.5,z:51,yaw:-1.2,k:'c6',wake:14},{x:-17.6,z:76.6,yaw:1.6,k:'c3',wake:3,free:1},{x:27.5,z:64,yaw:0,k:'c5b',wake:10,free:1},{x:30,z:86,yaw:-1.57,k:'c8',wake:9},{x:4.6,z:103.4,yaw:.2,k:'c5',wake:12},{x:5.6,z:55.6,yaw:-.6,k:'c5',wake:13},{x:-1.2,z:50.0,yaw:.3,k:'c5',wake:14},{x:0,z:112,yaw:0,k:'c9',wake:0,free:1}],
+ enemies:[{x:2.0,z:133.5,yaw:-2.2,k:'c1',wake:13},{x:.5,z:103,yaw:1.2,k:'c5',wake:10},{x:-10.5,z:89,yaw:.2,k:'c2',wake:10},{x:-26.8,z:66.6,yaw:1.35,k:'c4',wake:9},{x:6.5,z:51,yaw:-1.2,k:'c6',wake:14},{x:-17.6,z:76.6,yaw:1.6,k:'c3',wake:3,free:1},{x:27.5,z:64,yaw:0,k:'c5b',wake:10,free:1},{x:30,z:86,yaw:-1.57,k:'c8',wake:9},{x:4.6,z:103.4,yaw:.2,k:'c5',wake:12},{x:5.6,z:55.6,yaw:-.6,k:'c5',wake:13},{x:-1.2,z:50.0,yaw:.3,k:'c5',wake:14},{x:0,z:112,yaw:0,k:'c9',wake:0,free:1}],
  lore:[],
  path:SP.slice(7,-6).filter((_,i)=>i%2===0).map(p=>[+p[0].toFixed(2),+p[1].toFixed(2)])};
 

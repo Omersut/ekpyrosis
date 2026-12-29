@@ -189,3 +189,5 @@ html:lang(tr) #swn span[lang=en],html:not(:lang(tr)) #swn span[lang=tr]{display:
 .portrait #ov.s-class #oc{width:auto;justify-content:flex-end}.portrait #ov.s-class.pg::before{background:linear-gradient(0deg,#0a0706f2,#0a0706c8 40%,#0a070600 74%)!important}.portrait #sig{height:22vh!important}
 @media(max-height:480px){#sig{height:34vh!important;margin-bottom:0}#ov.s-class h2{margin-bottom:.2em}#ov:not(.none).s-class #oc{width:44vw;padding-bottom:0}}
 #ov.s-class #hwl{text-wrap:balance}
+/* while time holds its breath there is one thing to read, and it is right in front of him */
+.fz #tut,.touch.fz #tut,.touch.fz:not(.portrait) #tut,.portrait.fz #tut{left:50%;right:auto;top:auto;bottom:26vh;transform:translateX(-50%);justify-items:center;opacity:1;transition:opacity .12s}.fz #tut span:first-child{font-size:clamp(24px,1.7em,42px)}.fz #tut b{font-size:20px;opacity:1}.fz #tut b svg{width:1.7em;height:1.7em}.fz #tut>i{display:none}.fz #cap,.fz #gol{opacity:0!important}
